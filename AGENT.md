@@ -1,0 +1,102 @@
+# AGENT.md: Loose Ends
+
+> "Not everything unfinished needs to be finished."
+
+Loose Ends will be an autonomous agent that discovers forgotten commitments in a person's records (emails, notes, calendar entries, chats), tracks how those intentions evolve, and reconciles them with new evidence. Unlike a task manager, it does not assume that every intention should be completed.
+
+**Status:** the lifecycle, data model, and the rules that govern state changes are implemented and tested. **The agent that reads records and proposes changes is not.**
+
+---
+
+## Implemented
+
+### Intention lifecycle (`server/src/agent/`)
+
+| Status | Meaning |
+|---|---|
+| `active` | Intended, no unresolved prerequisites, not yet done |
+| `waiting` | At least one prerequisite is not yet known to be met |
+| `ready` | All prerequisites met; **the action itself is not done** |
+| `completed` | Evidence shows the intended action was done |
+| `postponed` | Deliberately deferred (`postponed_until` is optional) |
+| `superseded` | Replaced by another intention (`superseded_by_intention_id` is required) |
+| `withdrawn` | Consciously dropped |
+| `unknown` | Not enough evidence to judge |
+| `conflicted` | Evidence points in different directions |
+
+**Conditional intentions.** "If the grant is approved, I'll hire an assistant" is stored as an intention plus a row in `intention_conditions`. A condition is `unknown`, `unmet`, `met` or `failed`; new conditions start `unknown`, not `unmet`. Satisfying a prerequisite (`condition_met` → `ready`) is kept separate from doing the action (`completes` → `completed`).
+
+**Which evidence can justify which status** (agent transitions; `agent/lifecycle.ts`):
+
+| Relation | May justify |
+|---|---|
+| `origin` | `active`, `waiting`, `unknown` (creation only) |
+| `reaffirms` | `active`, `waiting` |
+| `completes` | `completed`. Nothing else can justify `completed` |
+| `postpones` / `supersedes` / `withdraws` | `postponed` / `superseded` / `withdrawn` |
+| `contradicts` | `conflicted` |
+| `condition_met` | `ready`. **Never `completed`** |
+| `condition_unmet` | `waiting` |
+| `condition_failed` | `unknown` (whether the person still intends it is a separate question) |
+| `mentions` | **nothing**; it is recorded but never changes state |
+
+**Rules enforced by `services/intentions.ts`:**
+1. **Evidence is required for agent changes.** Every agent transition cites an evidence link (`transition.basedOn`). The database also checks this with a CHECK.
+2. **Silence changes nothing.** No code path changes status because of elapsed time or missing evidence. Recording evidence on its own never changes status.
+3. **Status must match the prerequisites:**
+   - `waiting` needs an unresolved condition;
+   - `ready` needs every condition met;
+   - `active` is not allowed while any condition is unresolved.
+4. **Conflicts are handled carefully:**
+   - Chronology comes first: evidence older than what established the current state can't overwrite it.
+   - When the timing is equal or unknown, the new source must be at least as reliable (`high` > `medium` > `low` > `unknown`). A user's own decision outranks any record on a tie.
+   - Evidence that isn't allowed to overwrite can still be recorded, or mark the intention `conflicted` via a `contradicts` link.
+   - `conflicted` requires other evidence, from a different record, on the **same** intention.
+5. **Evidence must belong to the intention it's used for.** A condition cited as evidence must belong to the same intention, and a transition must cite that intention's own evidence. Both are enforced by composite foreign keys.
+6. **Excerpts are checked against the source.** Each excerpt must occur in the cited record (ignoring whitespace differences). This proves the text was quoted, **not** that the claim it makes is true.
+7. **Users** may change status without citing a record, but must give a reason.
+8. **Changes are all-or-nothing.** Evidence, condition updates, the transition, the status update and task changes commit together or roll back together. An `expectedStatus` check rejects decisions made on a stale view of the status.
+
+### Data model (SQLite, `server/src/db/migrations/`)
+
+| Table | Purpose |
+|---|---|
+| `records` | Original source records. **Immutable.** Identity is (source type, locator, time, content hash), so identical content from different sources or times stays distinct |
+| `intentions` | Commitments/plans; current status |
+| `intention_conditions` | Prerequisites of conditional intentions |
+| `evidence_links` | Record ↔ intention (↔ condition) with a quoted excerpt. Append-only |
+| `intention_transitions` | Full status history. Append-only; the only way a status can change |
+| `tasks` | Follow-ups. `action_kind` is `local`, `external` or `irreversible` |
+| `agent_runs`, `tool_events` | Audit of agent invocations and tool calls (schema only; nothing writes them yet) |
+
+IDs are `<prefix>_<uuid>` (`rec_`, `int_`, `cnd_`, `evl_`, `trn_`, `tsk_`, `run_`, `tev_`), generated by `crypto.randomUUID()`. Migration files are frozen once shipped; changes go in a new file.
+
+---
+
+## Planned (not implemented)
+
+1. **Trigger:** manual, Chokidar file watch, schedule, or API → an `agent_runs` row
+2. **Ingest:** read new synthetic records via `services/records.ts`
+3. **Extract:** propose intentions with origin evidence (OpenAI SDK)
+4. **Reconcile:** link evidence and propose transitions through `services/intentions.ts`, which enforces the rules above
+5. **Gate:** every tool call is checked by `safety/policy.ts` and logged to `tool_events`
+6. **Report:** progress streamed over SSE
+
+The Treg (external API access) and Graphify (codebase understanding) integrations are planned but not started.
+
+## Code map
+
+```
+server/src/
+  agent/      lifecycle vocabulary and rules (implemented); reasoning loop (planned)
+  config/     Zod-validated environment
+  db/         connection, migration runner, frozen SQL migrations, ID generation
+  lib/        PublicError, content-free error logging
+  routes/     GET /api/health
+  services/   record ingestion, transactional intention changes
+  safety/     action/tool policy, content scanner for committed fixtures
+  tools/      ToolDefinition contract (no tools yet)
+  triggers/   planned
+server/tests/ regression tests; trap-pack/ is planned
+client/       placeholder status page (Vite + React + Tailwind)
+```

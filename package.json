@@ -1,0 +1,27 @@
+{
+  "name": "loose-ends",
+  "private": true,
+  "description": "An autonomous agent that discovers forgotten commitments, tracks changing intentions, and reconciles unfinished plans with new evidence.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "db:migrate": "npm run db:migrate -w server",
+    "verify": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.7"
+  }
+}

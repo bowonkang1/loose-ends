@@ -155,3 +155,51 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ---------------------------------------------------------------
+# Loose Ends: secrets, private records, runtime data, sensitive logs
+# ---------------------------------------------------------------
+
+# Secrets and credentials (.env* is ignored above; .env.example is kept)
+*.pem
+*.key
+*.p12
+*.crt
+secrets/
+credentials*.json
+token*.json
+
+# Real personal records must never be committed. Use fixtures/synthetic/.
+/private/
+/records/
+/inbox/
+fixtures/private/
+fixtures/real/
+*.eml
+*.mbox
+
+# Runtime databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+server/data/
+
+# Agent execution traces and sensitive logs. Runtime traces default to traces/private/.
+# Only sanitized synthetic examples in traces/examples/ may be committed
+# (enforced by server/tests/repo-hygiene.test.ts).
+traces/*
+!traces/README.md
+*.trace.json
+*.trace.jsonl
+tool-events*.jsonl
+!traces/examples/
+!traces/examples/**
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
