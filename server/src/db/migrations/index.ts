@@ -17,6 +17,7 @@ const load = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf
 export const migrations: readonly Migration[] = [
   { version: 1, name: 'initial', sql: load('./0001_initial.sql') },
   { version: 2, name: 'lifecycle_integrity', sql: load('./0002_lifecycle_integrity.sql'), foreignKeysOff: true },
+  { version: 3, name: 'ingestion_queue', sql: load('./0003_ingestion_queue.sql') },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations.length;

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { REPO_ROOT } from '../config/env.ts';
 import { parseInstant } from '../lib/time.ts';
-import type { RecordInput } from '../services/records.ts';
+import type { RecordInput, SourceAssertion } from '../services/records.ts';
 import { recordInputSchema } from '../services/records.ts';
 
 /*
@@ -131,5 +131,36 @@ export function loadSyntheticDataset(dataset: string): SyntheticDataset {
   return { manifest, batches };
 }
 
-/** Fixture records are valid ingestion input as-is; this only narrows the type. */
-export const asRecordInput = (record: FixtureRecord): RecordInput => record;
+/** Reliability follows from connector-asserted authorship, never from the record itself. */
+export const RELIABILITY_BY_AUTHOR_CLASS = {
+  owner: 'high',
+  contact: 'medium',
+  organization: 'medium',
+  mixed: 'medium',
+  unknown: 'low',
+} as const satisfies Record<(typeof AUTHOR_CLASSES)[number], string>;
+
+/**
+ * The synthetic adapter: the only adapter that asserts connector provenance.
+ * It is trusted because its input is the repository's own validated fixture
+ * root, and its verification is labeled 'simulated': the sandbox connector
+ * is simulated, so nothing here was checked against a real mail server or
+ * calendar. Headers stay in untrusted metadata.
+ */
+export function toTrustedIngest(
+  record: FixtureRecord,
+  context: { dataset: string; batch: string },
+): { input: RecordInput; source: SourceAssertion } {
+  const { provenance, headers } = record.metadata;
+  const reliability = RELIABILITY_BY_AUTHOR_CLASS[provenance.author_class];
+  if (record.reliability !== reliability) {
+    throw new Error(`fixture ${record.sourceRef}: reliability must follow provenance (${reliability})`);
+  }
+  return {
+    input: { ...record, reliability, isSynthetic: true, metadata: headers ? { headers } : {} },
+    source: {
+      adapter: 'synthetic',
+      provenance: { adapter: 'synthetic', verification: 'simulated', dataset: context.dataset, batch: context.batch, ...provenance },
+    },
+  };
+}

@@ -4,6 +4,7 @@ import { RECORD_SOURCE_TYPES, SOURCE_RELIABILITIES } from '../agent/intention-st
 import type { Db } from '../db/connection.ts';
 import { newId } from '../db/ids.ts';
 import { parseInstant, toUtcIso } from '../lib/time.ts';
+import { enqueueRecord } from './queue.ts';
 import { parseInput } from './validation.ts';
 
 export const recordInputSchema = z.object({
@@ -24,15 +25,36 @@ export function contentHash(content: string): string {
   return createHash('sha256').update(content.replace(/\r\n?/g, '\n')).digest('hex');
 }
 
+/** Which component stored a record. Only adapters in `sources/` assert provenance. */
+export type SourceAdapter = 'internal' | 'synthetic' | 'inbox' | 'api';
+
+export interface SourceAssertion {
+  adapter: SourceAdapter;
+  /** Written by the adapter itself; never copied from caller-supplied fields. */
+  provenance?: Record<string, unknown> | null;
+}
+
+export interface IngestOutcome {
+  id: string;
+  created: boolean;
+  /** True if this call added the record to the processing queue. */
+  queued: boolean;
+}
+
 /**
- * Store an original source record. Records are immutable once stored.
- * Identity is (source_type, source_ref, occurred_at, content_hash): re-ingesting
- * the same record is idempotent, but identical content from a different source,
- * locator, or time is kept as a distinct record. `occurred_at` is stored in UTC,
- * so one instant written with different offsets has one identity; a non-UTC
- * original is kept in metadata as `occurred_at_original`.
+ * Store an original source record and queue it for the agent, atomically.
+ * Records are immutable once stored.
+ *
+ * Identity is (adapter, source_type, source_ref, occurred_at, content_hash):
+ * re-ingesting the same record is idempotent, but identical content from a
+ * different adapter, source, locator or time is kept as a distinct record.
+ * `occurred_at` is stored in UTC, so one instant written with different offsets
+ * has one identity; a non-UTC original is kept in metadata as `occurred_at_original`.
+ *
+ * `reliability` and `isSynthetic` are trusted fields: only source adapters set
+ * them. Untrusted callers go through `sources/external.ts`, which fixes them.
  */
-export function ingestRecord(db: Db, raw: RecordInput): { id: string; created: boolean } {
+export function ingestRecord(db: Db, raw: RecordInput, source: SourceAssertion = { adapter: 'internal' }): IngestOutcome {
   const input = parseInput(recordInputSchema, raw);
   const hash = contentHash(input.content);
   const occurredAt = toUtcIso(input.occurredAt);
@@ -40,34 +62,46 @@ export function ingestRecord(db: Db, raw: RecordInput): { id: string; created: b
     input.occurredAt && !input.occurredAt.endsWith('Z')
       ? { ...input.metadata, occurred_at_original: input.occurredAt }
       : input.metadata;
-  const id = newId('record');
+  const provenance = source.provenance ? JSON.stringify(source.provenance) : null;
 
-  const { changes } = db
-    .prepare(
-      `INSERT INTO records (id, source_type, source_ref, title, content, author, occurred_at, content_hash, reliability, is_synthetic, metadata_json)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT DO NOTHING`,
-    )
-    .run(
-      id,
-      input.sourceType,
-      input.sourceRef,
-      input.title ?? null,
-      input.content,
-      input.author ?? null,
-      occurredAt,
-      hash,
-      input.reliability,
-      input.isSynthetic ? 1 : 0,
-      JSON.stringify(metadata),
-    );
-  if (changes === 1) return { id, created: true };
-
-  const existing = db
-    .prepare(
-      `SELECT id FROM records
-       WHERE source_type = ? AND source_ref = ? AND COALESCE(occurred_at, '') = COALESCE(?, '') AND content_hash = ?`,
-    )
-    .get(input.sourceType, input.sourceRef, occurredAt, hash) as { id: string };
-  return { id: existing.id, created: false };
+  return db.transaction((): IngestOutcome => {
+    const id = newId('record');
+    const { changes } = db
+      .prepare(
+        `INSERT INTO records (id, source_type, source_ref, title, content, author, occurred_at, content_hash, reliability,
+                              is_synthetic, metadata_json, source_adapter, provenance_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT DO NOTHING`,
+      )
+      .run(
+        id,
+        input.sourceType,
+        input.sourceRef,
+        input.title ?? null,
+        input.content,
+        input.author ?? null,
+        occurredAt,
+        hash,
+        input.reliability,
+        input.isSynthetic ? 1 : 0,
+        JSON.stringify(metadata),
+        source.adapter,
+        provenance,
+      );
+    const recordId =
+      changes === 1
+        ? id
+        : (
+            db
+              .prepare(
+                `SELECT id FROM records
+                 WHERE source_adapter = ? AND source_type = ? AND source_ref = ?
+                   AND COALESCE(occurred_at, '') = COALESCE(?, '') AND content_hash = ?`,
+              )
+              .get(source.adapter, input.sourceType, input.sourceRef, occurredAt, hash) as { id: string }
+          ).id;
+    // Also covers a stored record that somehow lacks a queue entry.
+    const queued = enqueueRecord(db, recordId);
+    return { id: recordId, created: changes === 1, queued };
+  })();
 }

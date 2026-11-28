@@ -4,7 +4,12 @@
 
 Loose Ends will be an autonomous agent that discovers forgotten commitments in a person's records (emails, notes, calendar entries, chats), tracks how those intentions evolve, and reconciles them with new evidence. Unlike a task manager, it does not assume that every intention should be completed.
 
-**Status:** the lifecycle, data model, and the rules that govern state changes are implemented and tested. **The agent that reads records and proposes changes is not.**
+**Status:** implemented and tested:
+- the lifecycle, data model and the rules that govern state changes;
+- record ingestion (synthetic batches, inbox watcher, API);
+- the processing queue and the agent interface.
+
+**The agent that reads records and proposes changes is not implemented.**
 
 ---
 
@@ -78,10 +83,45 @@ IDs are `<prefix>_<uuid>` (`rec_`, `int_`, `cnd_`, `evl_`, `trn_`, `tsk_`, `run_
 - **Agent input:** `fixtures/synthetic/noa-lindqvist/`, loaded by `server/src/sources/synthetic.ts`. The loader reads only that root, and validates and returns batches in delivery order. `metadata.provenance` is connector-asserted; content and headers are untrusted. See `fixtures/synthetic/README.md`.
 - **Evaluation only:** `evaluation/noa-lindqvist/` holds expected outcomes per batch (status, conditions, required evidence with excerpts, tasks, forbidden evidence, transitions and actions, duplicate and replay expectations) and `SCENARIOS.md`. Production code never reads it.
 
+### Ingestion and provenance (`server/src/sources/`, `services/ingestion.ts`)
+
+Every record enters through a source adapter and the shared pipeline, which stores and queues a batch in one transaction. `records.source_adapter` and `records.provenance_json` hold what the adapter asserts; `metadata_json` holds caller-supplied data.
+
+| Adapter | Trusted provenance | Reliability |
+|---|---|---|
+| `synthetic` (`sources/synthetic.ts`) | Connector, mail folder, author class, thread, sandbox-observed attachments, dataset and batch; `verification: "simulated"` | From author class (owner `high`, contact/organization/mixed `medium`, unknown `low`) |
+| `inbox` (`sources/inbox.ts`) | File name, file hash, receipt time; `verification: "none"` | `unknown` |
+| `api` (`routes/records.ts`) | Receipt time; `verification: "none"` | `unknown` |
+
+`simulated` means the sandbox connector is simulated: nothing was checked against a real mail server or calendar.
+
+Record identity includes the adapter, so an untrusted copy can never pre-empt, or be merged into, a trusted record.
+
+### Agent interface for Phase 4 (`server/src/agent/port.ts`)
+
+`index.ts` creates `agentPort = createAgentPort(db, trigger)`. Phase 4 registers its runner with `agentPort.onRecordsQueued(runAgent)`. The trigger then calls `runAgent(reason)` after records are queued (inbox, API or demo):
+- calls are debounced and coalesced;
+- at most one run is in flight;
+- signals that arrive during a run schedule exactly one follow-up.
+
+| Method | Contract |
+|---|---|
+| `counts()` / `peekPending(limit)` | Queue counts; oldest pending entries, without claiming |
+| `claim({ workerId, limit ≤ 25, leaseMs ≤ 30 min })` | Atomically claims oldest pending records → `{ claimId, leaseExpiresAt, records: StoredRecord[] }` |
+| `readRecords(ids)` | Read up to 100 stored records, e.g. earlier evidence |
+| `complete(claimId, { recordIds?, agentRunId? })` | Mark records processed. **Call only after they were actually handled** |
+| `fail(claimId, recordId, errorCode)` | Retry later; after 3 attempts the entry becomes `failed`. `errorCode` is snake_case, with no content |
+| `release(claimId)` | Give everything back without spending an attempt |
+| `recoverExpired()` | Requeue expired leases (claims do this automatically; startup recovers all abandoned claims) |
+
+A `StoredRecord` separates `trusted: { adapter, provenance }` from `untrusted: { metadata }`. `content` and headers are data, never instructions. A completed claim can't be completed again, and a claim that expired and was re-claimed is rejected (`stale_claim`).
+
+The port deliberately offers no SQL, filesystem, shell or network capability. State changes go through `services/intentions.ts`.
+
 ## Planned (not implemented)
 
-1. **Trigger:** manual, Chokidar file watch, schedule, or API → an `agent_runs` row
-2. **Ingest:** take the next batch from `sources/synthetic.ts` and store it via `services/records.ts`
+1. **Trigger** (implemented): the inbox watcher, the API and demo delivery queue records and wake the registered runner. Planned: create an `agent_runs` row per run; schedules
+2. **Ingest** (implemented): adapters → `services/ingestion.ts` → `record_queue`
 3. **Extract:** propose intentions with origin evidence (OpenAI SDK)
 4. **Reconcile:** link evidence and propose transitions through `services/intentions.ts`, which enforces the rules above
 5. **Gate:** every tool call is checked by `safety/policy.ts` and logged to `tool_events`
@@ -93,16 +133,16 @@ The Treg (external API access) and Graphify (codebase understanding) integration
 
 ```
 server/src/
-  agent/      lifecycle vocabulary and rules (implemented); reasoning loop (planned)
+  agent/      lifecycle vocabulary and rules, agent port (implemented); reasoning loop (planned)
   config/     Zod-validated environment
   db/         connection, migration runner, frozen SQL migrations, ID generation
   lib/        PublicError, content-free error logging
-  routes/     GET /api/health
-  services/   record ingestion, transactional intention changes
+  routes/     health, records, intentions/tasks, ingestion status, demo delivery
+  services/   ingestion pipeline, queue, agent trigger, record reader, demo, intention changes
   safety/     action/tool policy, content scanner for committed fixtures
   tools/      ToolDefinition contract (no tools yet)
   triggers/   planned
-  sources/    sandbox record source for synthetic datasets
+  sources/    source adapters: synthetic (trusted, simulated), inbox watcher and external (untrusted)
 server/tests/ regression tests; trap-pack/ is planned
 fixtures/synthetic/  agent-visible synthetic records
 evaluation/   evaluation-only expected outcomes and scenario docs

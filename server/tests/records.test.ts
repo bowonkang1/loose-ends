@@ -22,7 +22,7 @@ describe('record ingestion identity', () => {
     const first = ingestRecord(db, base);
     const again = ingestRecord(db, base);
     expect(first.created).toBe(true);
-    expect(again).toEqual({ id: first.id, created: false });
+    expect(again).toEqual({ id: first.id, created: false, queued: false });
     expect(first.id).toMatch(/^rec_[0-9a-f-]{36}$/);
     expect(count(db, 'records')).toBe(1);
   });
@@ -45,7 +45,7 @@ describe('record ingestion identity', () => {
   it('treats a missing timestamp as part of the identity, not as distinct-every-time', () => {
     const a = ingestRecord(db, { ...base, occurredAt: undefined });
     const b = ingestRecord(db, { ...base, occurredAt: undefined });
-    expect(b).toEqual({ id: a.id, created: false });
+    expect(b).toEqual({ id: a.id, created: false, queued: false });
   });
 
   it('normalizes line endings in the content hash', () => {

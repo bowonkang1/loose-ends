@@ -80,7 +80,7 @@ describe('timestamps in services', () => {
   it('gives one identity to the same instant written with different offsets', () => {
     const a = ingestRecord(db, { sourceType: 'email', sourceRef: 'm1', content: 'c', occurredAt: TOKYO_EARLY });
     const b = ingestRecord(db, { sourceType: 'email', sourceRef: 'm1', content: 'c', occurredAt: '2026-03-01T01:00:00Z' });
-    expect(b).toEqual({ id: a.id, created: false });
+    expect(b).toEqual({ id: a.id, created: false, queued: false });
     expect(count(db, 'records')).toBe(1);
   });
 

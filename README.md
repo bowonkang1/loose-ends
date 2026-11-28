@@ -47,15 +47,88 @@ A clean `npm ci` followed by `npm run verify` and a dev-server health check thro
 | `npm run db:migrate` | Apply SQLite migrations (the server also does this on startup) |
 | `npm run build` | Client production build |
 
+## Ingesting records
+
+Records reach Loose Ends through three source adapters, all feeding one pipeline (`server/src/services/ingestion.ts`). Each batch is validated, stored and queued in a single transaction:
+
+| Adapter | How | Trust |
+|---|---|---|
+| `synthetic` | `POST /api/demo/next-batch` delivers the next batch of `fixtures/synthetic/noa-lindqvist/` | Connector provenance from the repository's own fixtures, labeled `verification: "simulated"` |
+| `inbox` | Drop a `*.json` file into `inbox/`; the watcher picks it up | Untrusted: reliability `unknown`, no connector provenance |
+| `api` | `POST /api/records` | Untrusted, same as `inbox` |
+
+### Add a record to the inbox
+
+With `npm run dev` running, save a file such as `inbox/pharmacy.json`:
+
+```json
+{
+  "sourceType": "note",
+  "sourceRef": "inbox:pharmacy-2026-11-21",
+  "occurredAt": "2026-11-21T08:05:00-08:00",
+  "content": "Pick up the refill at the pharmacy on Saturday, they close at 5."
+}
+```
+
+Rules for inbox files:
+- A file holds one record object, or `{ "records": [ ... ] }` with up to 100 records. Each file is all-or-nothing.
+- Files must be 256 KiB or smaller.
+- `sourceType` is `email`, `note`, `calendar`, `chat` or `document`.
+- `occurredAt` must include a timezone offset.
+- `metadata` is optional and treated as untrusted.
+- `reliability`, `isSynthetic` and `provenance` (also inside `metadata`) are assigned by the server. Supplying them rejects the file. So do source references in the sandbox connectors' namespaces (`mail:`, `notes:`, ...).
+
+To avoid half-written reads, write to a temporary name (for example `pharmacy.json.tmp`) and rename it. The watcher also waits for the size to settle and re-reads a file that fails to parse.
+
+The watcher never modifies or deletes inbox files. Each file's outcome (ingested or rejected with a code) appears in `GET /api/ingestion/status`. Changing a file re-processes it, and records it already stored are de-duplicated.
+
+### The queue
+
+Every new record gets exactly one `record_queue` entry, created in the same transaction as the record:
+- Entries move from `pending` to `processing` (claimed with a 5-minute lease) to `processed`. Only the agent marks an entry `processed`, after it has actually handled the record.
+- A failure is retried until 3 attempts are used, then the entry becomes `failed`.
+- Claims are atomic, at most 25 per claim and 50 in flight.
+- The queue survives restarts. On startup, claims left by a crashed process return to `pending`.
+- Records stored before the queue existed were added as `pending`.
+
+The agent, still to come in Phase 4, uses this queue through `server/src/agent/port.ts` (see [AGENT.md](AGENT.md)).
+
+### API
+
+| Method & path | Purpose |
+|---|---|
+| `GET /api/health` | Server and schema status |
+| `GET /api/ingestion/status` | Record counts by adapter, queue counts, inbox watcher and recent files, demo progress, agent-trigger status |
+| `GET /api/records?limit&offset&adapter&sourceType&queueStatus` | Record summaries (no content) |
+| `GET /api/records/:id` | One record, with `trusted` (adapter provenance) and `untrusted` (metadata) kept apart |
+| `GET /api/intentions?status&limit&offset`, `GET /api/intentions/:id` | Intentions, with conditions, evidence, transitions and tasks |
+| `GET /api/tasks?status&intentionId&limit&offset` | Tasks |
+| `POST /api/records` | Ingest untrusted records (one object or `{records:[...]}`, up to 50) |
+| `POST /api/demo/next-batch` | Deliver the next synthetic batch; returns `409 demo_complete` after the last one |
+
+```bash
+curl -s -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3001/api/demo/next-batch
+curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"sourceType":"chat","sourceRef":"api:sms-1","content":"can you send me the photos?"}' \
+  http://127.0.0.1:3001/api/records
+curl -s http://127.0.0.1:3001/api/ingestion/status
+```
+
+All API requests must use a loopback `Host` (this protects against DNS rebinding). Mutations must send `Content-Type: application/json`, and a browser `Origin` must be in `CLIENT_ORIGINS`. Request bodies are limited to 256 KiB, and queries are validated.
+
 ## Implemented vs. planned
 
 **Implemented (each item has regression tests in `server/tests/`):**
-- SQLite schema v2:
+- SQLite schema v3:
   - nine-status intention lifecycle
   - conditional intentions (`intention_conditions`)
   - evidence links and an append-only transition history
   - tasks
   - agent runs and tool events
+  - per-adapter record provenance
+  - processing queue
+  - inbox file outcomes
+  - demo progress
 - Integrity rules:
   - frozen migrations
   - original records are immutable
@@ -63,23 +136,30 @@ A clean `npm ci` followed by `npm run verify` and a dev-server health check thro
   - evidence and conditions must belong to the same intention
   - status changes only through a recorded transition
 - Transactional services for record ingestion and intention changes, including evidence and lifecycle rules
+- The ingestion pipeline:
+  - synthetic demo batches, the Chokidar inbox watcher and `POST /api/records`;
+  - trusted provenance only from the synthetic adapter;
+  - de-duplication;
+  - structured results.
+- The persistent processing queue (claims, leases, bounded retries, restart recovery) and the Phase 4 agent interface (`server/src/agent/port.ts`) with a debounced agent trigger
+- Read API for records, intentions and tasks; ingestion status
 - Safety:
   - loopback-only servers
+  - loopback `Host` allowlist
+  - browser-origin protection for mutations
   - error logs that can't leak record content
   - external and irreversible actions are blocked
-- `GET /api/health` and a placeholder status page
-- A synthetic dataset (`fixtures/synthetic/noa-lindqvist/`): one fictional person, 44 record deliveries (41 distinct) in an initial snapshot plus five weekly batches, and a sandbox loader (`server/src/sources/synthetic.ts`)
+- A synthetic dataset (`fixtures/synthetic/noa-lindqvist/`): one fictional person, 44 record deliveries (41 distinct) in an initial snapshot plus five weekly batches
 - Evaluation targets for 13 scenarios plus an end-to-end demo (`evaluation/noa-lindqvist/`). These are targets only, kept separate from agent input, and are not agent results
 
 **Planned (not implemented):**
-- the autonomous agent (record extraction, reconciliation, LLM reasoning)
-- automatic triggers (Chokidar)
+- the autonomous agent (record extraction, reconciliation, LLM reasoning), which will register as the queue's runner
 - live monitoring (SSE)
 - an approval workflow for external actions
 - the final UI
 - Trap Pack scenarios (the project's own adversarial cases are in `evaluation/`; the official Agentware Trap Pack has not been run)
-- An evaluation harness that runs the agent over the batches and scores it against `expected-outcomes.json`
+- an evaluation harness that runs the agent over the batches and scores it against `expected-outcomes.json`
 - trace writing
 - Treg and Graphify integrations
 
-See [AGENT.md](AGENT.md) for the lifecycle and data model and [SAFETY.md](SAFETY.md) for the safety posture.
+See [AGENT.md](AGENT.md) for the lifecycle, data model and agent interface, and [SAFETY.md](SAFETY.md) for the safety posture.

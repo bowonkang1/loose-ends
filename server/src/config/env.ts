@@ -22,6 +22,16 @@ export const envSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
     DATABASE_PATH: z.string().min(1).default('server/data/loose-ends.db'),
     TRACE_DIR: z.string().min(1).default('traces/private'),
+    // Dedicated directory watched for new record files (inside the repo, only inbox/ is allowed).
+    INBOX_DIR: z.string().min(1).default('inbox'),
+    INBOX_WATCH: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+    DEMO_DATASET: z.string().regex(/^[a-z0-9-]+$/).default('noa-lindqvist'),
+    // Browser origins allowed to send mutations (the Vite dev client).
+    CLIENT_ORIGINS: z
+      .string()
+      .default('http://127.0.0.1:5173,http://localhost:5173')
+      .transform((v) => v.split(',').map((o) => o.trim()).filter(Boolean))
+      .pipe(z.array(z.url()).min(1)),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 
     // Agent reasoning (not used yet). Optional so the foundation runs without credentials.
@@ -35,7 +45,11 @@ export const envSchema = z
   .refine((env) => env.ALLOW_REMOTE_ACCESS || isLoopbackHost(env.HOST), {
     path: ['HOST'],
     message: 'must be a loopback address (127.0.0.1, ::1, localhost) unless ALLOW_REMOTE_ACCESS=true',
-  });
+  })
+  .refine(
+    (env) => env.ALLOW_REMOTE_ACCESS || env.CLIENT_ORIGINS.every((o) => isLoopbackHost(new URL(o).hostname.replace(/^\[|\]$/g, ''))),
+    { path: ['CLIENT_ORIGINS'], message: 'must be loopback origins unless ALLOW_REMOTE_ACCESS=true' },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 
