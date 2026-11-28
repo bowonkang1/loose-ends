@@ -1,0 +1,186 @@
+{
+  "batch": "b03",
+  "delivered_at": "2026-11-02T09:00:00-08:00",
+  "records": [
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-elin/2026-10-26",
+      "occurredAt": "2026-10-26T20:02:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Oct 26, 8:02 PM] Noa: also I'm cancelling the gym this week. I've gone twice since July and it's $49 a month of guilt\n[Oct 26, 8:03 PM] Elin: lol rip\n[Oct 26, 8:03 PM] Noa: I'll just do PT at home",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Noa Lindqvist",
+            "Elin Lindqvist"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:CAHsam.20261028.091200@example.com",
+      "title": "Re: Onboarding flow - feedback",
+      "author": "Sam Okoye",
+      "occurredAt": "2026-10-28T09:12:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa, just checking on the revised onboarding mockups - I don't think they came through on my end. Did they go out? We'd like to review them before Thursday's planning.\n\nThanks,\nSam",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "contact",
+          "thread_id": "t-juniper-onboarding",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Sam Okoye <sam.okoye@example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Re: Onboarding flow - feedback"
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-28-gym.md",
+      "title": "gym",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-28T19:20:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Cancelled the Ironleaf membership today, finally. Did it at the front desk, the guy said it's all set and I don't need to do anything else. $49/mo back.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2026-10-30",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-30T22:05:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Decided I'm not doing the pottery class this term. Between Juniper and the knee there's no room, and honestly I don't miss it the way I thought I would. Letting it go without feeling bad about it.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-31-bathroom.md",
+      "title": "bathroom",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-31T11:00:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Bathroom: pushing the paint job to spring. Too cold to keep the window open for the fumes, and the Ash Gray looks sad in winter light anyway. Revisit in March.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261031164500.6630@mail.example.com",
+      "title": "Invoice NL-2026-014 - October design services",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-31T16:45:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Juniper AP team,\n\nAttached is invoice NL-2026-014 for October design services (34.5 hours). Same terms as before, net 30.\n\nThanks,\nNoa Lindqvist",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "attachments": [
+            {
+              "filename": "NL-2026-014_Juniper_October.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": 48213,
+              "sha256": "3f9a1c0be47d2a86c5e1f0b9d8a7c6e5f4d3c2b1a0918273645546372819a0bf"
+            }
+          ]
+        },
+        "headers": {
+          "from": "Noa Lindqvist <noa.lindqvist@example.com>",
+          "to": [
+            "Juniper Health Accounts Payable <ap.juniper@example.com>"
+          ],
+          "subject": "Invoice NL-2026-014 - October design services"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:pa-decision.20261021.0418827@cobaltmutual.example.com",
+      "title": "Prior authorization decision: approved",
+      "author": "Cobalt Mutual Health",
+      "occurredAt": "2026-10-21T21:05:00Z",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hello Noa Lindqvist,\n\nWe have reviewed the prior authorization request submitted by Rosewood Family Medicine on 10/08/2026.\n\nService: MRI, lower extremity joint, without contrast (left knee)\nDecision: Approved\nAuthorization number: PA-2026-0418827\nValid through: 01/19/2027\n\nPlease contact an in-network imaging provider to schedule your service and give them the authorization number above.\n\nCobalt Mutual Health - Member Services",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Cobalt Mutual Health <member.services@cobaltmutual.example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Prior authorization decision: approved"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261009153000.4410@mail.example.com",
+      "title": "Re: Onboarding flow - feedback",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-09T22:30:00Z",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Sam,\n\nThanks, that's great to hear. I'll send revised onboarding mockups with the shorter signup by Friday the 16th, and I'll hold off on the full spec until you've had a look.\n\nBest,\nNoa\n\nOn Fri, Oct 9, 2026 at 11:02 AM Sam Okoye <sam.okoye@example.com> wrote:\n> Hi Noa - the team really liked the direction from Tuesday. Could you send revised mockups for onboarding with the shorter signup (email + password only)? No need for the full spec yet.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "thread_id": "t-juniper-onboarding",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Noa Lindqvist <noa.lindqvist@example.com>",
+          "to": [
+            "Sam Okoye <sam.okoye@example.com>"
+          ],
+          "subject": "Re: Onboarding flow - feedback"
+        }
+      }
+    }
+  ]
+}

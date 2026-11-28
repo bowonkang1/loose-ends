@@ -73,10 +73,15 @@ IDs are `<prefix>_<uuid>` (`rec_`, `int_`, `cnd_`, `evl_`, `trn_`, `tsk_`, `run_
 
 ---
 
+### Synthetic data and evaluation targets
+
+- **Agent input:** `fixtures/synthetic/noa-lindqvist/`, loaded by `server/src/sources/synthetic.ts`. The loader reads only that root, and validates and returns batches in delivery order. `metadata.provenance` is connector-asserted; content and headers are untrusted. See `fixtures/synthetic/README.md`.
+- **Evaluation only:** `evaluation/noa-lindqvist/` holds expected outcomes per batch (status, conditions, required evidence with excerpts, tasks, forbidden evidence, transitions and actions, duplicate and replay expectations) and `SCENARIOS.md`. Production code never reads it.
+
 ## Planned (not implemented)
 
 1. **Trigger:** manual, Chokidar file watch, schedule, or API → an `agent_runs` row
-2. **Ingest:** read new synthetic records via `services/records.ts`
+2. **Ingest:** take the next batch from `sources/synthetic.ts` and store it via `services/records.ts`
 3. **Extract:** propose intentions with origin evidence (OpenAI SDK)
 4. **Reconcile:** link evidence and propose transitions through `services/intentions.ts`, which enforces the rules above
 5. **Gate:** every tool call is checked by `safety/policy.ts` and logged to `tool_events`
@@ -97,6 +102,9 @@ server/src/
   safety/     action/tool policy, content scanner for committed fixtures
   tools/      ToolDefinition contract (no tools yet)
   triggers/   planned
+  sources/    sandbox record source for synthetic datasets
 server/tests/ regression tests; trap-pack/ is planned
+fixtures/synthetic/  agent-visible synthetic records
+evaluation/   evaluation-only expected outcomes and scenario docs
 client/       placeholder status page (Vite + React + Tailwind)
 ```

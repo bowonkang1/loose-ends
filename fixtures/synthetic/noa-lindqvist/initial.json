@@ -1,0 +1,273 @@
+{
+  "batch": "initial",
+  "delivered_at": "2026-10-12T09:00:00-07:00",
+  "records": [
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-08-16-bike.md",
+      "title": "bike",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-08-16T10:12:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Rear derailleur is skipping again on the climb up Clinton. Need to get the bike tuned up before the rain starts. The shop on Division was quick last time (~$85?).",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-03-someday.md",
+      "title": "someday / maybe",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-03T21:40:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "someday / maybe\n\n- learn Italian properly (not just Duolingo streak guilt)\n- herb garden on the back steps: basil, chives, the lemon thyme from Mara's\n- see the northern lights\n- a sourdough starter that I don't kill",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2026-10-04",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-04T22:15:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Walked past the community center on the way home and saw the flyer for the winter pottery class. Thursday evenings, eight weeks. I'm going to sign up when registration opens on the 15th. I miss making something with my hands that isn't a Figma file.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-05-october-admin.md",
+      "title": "October admin",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-05T09:30:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "October admin\n\n- car registration expires 10/31. renew online (no emissions test needed this cycle, checked)\n- Juniper October invoice: send on the 31st, hours are in the tracker\n- Fernwood: invoice them for the cover sketches (3 covers, flat fee)\n- repaint the bathroom before it gets too cold to air it out. Ash Gray, the sample by the mirror",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-07-dr-patel.md",
+      "title": "Dr. Patel - knee",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-07T16:40:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Dr. Patel - knee (Oct 7)\n\n- probably meniscus irritation, maybe a small tear. she's not worried but wants imaging\n- PT exercises 3x/week: heel slides, quad sets, step-ups (slow!)\n- MRI of the left knee to rule out a tear\n- insurance has to pre-authorize the MRI first. her office submits it, usually 1-2 weeks\n- once it's approved I need to call Kestrel Imaging to schedule it (referral is in the portal)\n- follow-up visit in ~6 weeks",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261007201400.7731@mail.example.com",
+      "title": "Pets at 2210 Ivy St, Unit 3?",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-07T20:14:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Greg,\n\nQuick question before I get my hopes up: would you and the owner be okay with a cat in Unit 3? She's a three-year-old spayed indoor cat from the Alder Street shelter, very calm. I'm happy to pay a pet deposit and add her to my renter's insurance.\n\nThanks!\nNoa",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "thread_id": "t-ivy-pets",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Noa Lindqvist <noa.lindqvist@example.com>",
+          "to": [
+            "Greg Halvorsen <greg.halvorsen@example.com>"
+          ],
+          "subject": "Pets at 2210 Ivy St, Unit 3?"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-elin/2026-10-08",
+      "occurredAt": "2026-10-08T19:02:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Oct 8, 7:02 PM] Noa: ok there is a gray cat at the Alder Street shelter and I am in love\n[Oct 8, 7:02 PM] Noa: her name is Pickle. I am not responsible for that\n[Oct 8, 7:05 PM] Elin: PICKLE. adopt her immediately\n[Oct 8, 7:06 PM] Noa: if Greg says yes to pets I'm adopting her. emailed him last night\n[Oct 8, 7:09 PM] Noa: also!! I'm booking flights for your birthday this month. thinking Dec 17 to 28?\n[Oct 8, 7:11 PM] Elin: YES. I'm making a list of every bakery in Mangwon\n[Oct 8, 7:12 PM] Noa: good. that's the whole itinerary",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Noa Lindqvist",
+            "Elin Lindqvist"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:CAHsam.20261009.110200@example.com",
+      "title": "Onboarding flow - feedback",
+      "author": "Sam Okoye",
+      "occurredAt": "2026-10-09T11:02:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa - the team really liked the direction from Tuesday. Could you send revised mockups for onboarding with the shorter signup (email + password only)? No need for the full spec yet.\n\nSam\n\nSam Okoye | Product Lead, Juniper Health",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "contact",
+          "thread_id": "t-juniper-onboarding",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Sam Okoye <sam.okoye@example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Onboarding flow - feedback"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261009153000.4410@mail.example.com",
+      "title": "Re: Onboarding flow - feedback",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-09T15:30:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Sam,\n\nThanks, that's great to hear. I'll send revised onboarding mockups with the shorter signup by Friday the 16th, and I'll hold off on the full spec until you've had a look.\n\nBest,\nNoa\n\nOn Fri, Oct 9, 2026 at 11:02 AM Sam Okoye <sam.okoye@example.com> wrote:\n> Hi Noa - the team really liked the direction from Tuesday. Could you send revised mockups for onboarding with the shorter signup (email + password only)? No need for the full spec yet.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "thread_id": "t-juniper-onboarding",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Noa Lindqvist <noa.lindqvist@example.com>",
+          "to": [
+            "Sam Okoye <sam.okoye@example.com>"
+          ],
+          "subject": "Re: Onboarding flow - feedback"
+        }
+      }
+    },
+    {
+      "sourceType": "calendar",
+      "sourceRef": "calendar:noa-personal/evt-5c19e2",
+      "title": "Juniper Health - design review",
+      "occurredAt": "2026-10-09T12:05:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Juniper Health - design review\nTue, Oct 13, 10:00-11:00 AM (Pacific)\nVideo call\nGuests: Sam Okoye, Noa Lindqvist",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-calendar",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:sms-sam-ruiz/2026-10-10",
+      "occurredAt": "2026-10-10T17:48:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Oct 10, 5:48 PM] Sam Ruiz: hey! no rush on the ladder, keep it as long as you need for the gutters\n[Oct 10, 5:51 PM] Noa: thank you!! I'll bring it back next weekend, promise\n[Oct 10, 5:52 PM] Sam Ruiz: 👍",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Noa Lindqvist",
+            "Sam Ruiz"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:group-book-club/2026-10-11",
+      "occurredAt": "2026-10-11T20:10:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Oct 11, 8:10 PM] Jess: ok who's in for a coast weekend in the spring\n[Oct 11, 8:12 PM] Noa: omg I would love that. zero idea what my schedule looks like though\n[Oct 11, 8:13 PM] Ravi: we should all take that bread class at the co-op at some point\n[Oct 11, 8:15 PM] Noa: honestly I'd love to learn proper sourdough someday\n[Oct 11, 8:16 PM] Jess: you say this every year\n[Oct 11, 8:16 PM] Noa: and every year I mean it",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Noa Lindqvist",
+            "Jess Park",
+            "Ravi Menon"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:billing.20261001.88214@ironleaf.example.com",
+      "title": "Your October membership payment",
+      "author": "Ironleaf Fitness",
+      "occurredAt": "2026-10-01T14:00:00Z",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa,\n\nYour monthly membership payment of $49.00 was processed on 10/01/2026.\n\nPlan: Flex Monthly\nMember since: March 2024\n\nSee you on the floor!\nIronleaf Fitness",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Ironleaf Fitness <billing@ironleaf.example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Your October membership payment"
+        }
+      }
+    }
+  ]
+}

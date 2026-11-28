@@ -1,0 +1,161 @@
+{
+  "batch": "b04",
+  "delivered_at": "2026-11-09T09:00:00-08:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:appt.20261103.KI-55130@kestrelimaging.example.com",
+      "title": "Appointment confirmed: MRI on Thursday, November 12",
+      "author": "Kestrel Imaging",
+      "occurredAt": "2026-11-03T10:15:00-08:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa,\n\nYour appointment is confirmed.\n\nExam: MRI left knee, without contrast\nDate: Thursday, November 12, 2026\nArrival: 8:20 AM (exam begins 8:40 AM)\nLocation: Kestrel Imaging, 455 Larkspur Ave, Suite 200\nAuthorization on file: PA-2026-0418827\n\nPlease remove all jewelry and wear clothing without metal. If you need to reschedule, reply to this email or call our scheduling desk.\n\nKestrel Imaging - Scheduling",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Kestrel Imaging Scheduling <scheduling@kestrelimaging.example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Appointment confirmed: MRI on Thursday, November 12"
+        }
+      }
+    },
+    {
+      "sourceType": "calendar",
+      "sourceRef": "calendar:noa-personal/evt-a7d3f0",
+      "title": "MRI - left knee",
+      "occurredAt": "2026-11-03T10:22:00-08:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "MRI - left knee (Kestrel Imaging)\nThu, Nov 12, 8:20-9:30 AM (Pacific)\n455 Larkspur Ave, Suite 200\nNotes: arrive 8:20, no metal. bring insurance card",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-calendar",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:priya.nair.20261104.132000@fernwoodbooks.example.com",
+      "title": "Cover sketches invoice",
+      "author": "Priya Nair",
+      "occurredAt": "2026-11-04T13:20:00-08:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa,\n\nCould you send over the invoice for the three cover sketches when you get a chance? Our AP closes the month on the 20th, so anything before then gets paid in November.\n\nThanks so much - the team is still talking about the fox cover.\n\nPriya",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "contact",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Priya Nair <priya.nair@fernwoodbooks.example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Cover sketches invoice"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:billing.20261105.90377@ironleaf.example.com",
+      "title": "Your November membership payment",
+      "author": "Ironleaf Fitness",
+      "occurredAt": "2026-11-05T14:00:00Z",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa,\n\nYour monthly membership payment of $49.00 was processed on 11/05/2026.\n\nPlan: Flex Monthly\nMember since: March 2024\n\nSee you on the floor!\nIronleaf Fitness",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Ironleaf Fitness <billing@ironleaf.example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Your November membership payment"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:CAGreg.20261106.093000@example.com",
+      "title": "Re: Pets at 2210 Ivy St, Unit 3?",
+      "author": "Greg Halvorsen",
+      "occurredAt": "2026-11-06T09:30:00-08:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa - sorry for the slow reply. Still haven't heard from the owner; they're traveling until early December. I haven't forgotten.\n\nGreg",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "contact",
+          "thread_id": "t-ivy-pets",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Greg Halvorsen <greg.halvorsen@example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Re: Pets at 2210 Ivy St, Unit 3?"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:sms-sam-ruiz/2026-11-07",
+      "occurredAt": "2026-11-07T10:15:00-08:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Nov 7, 10:15 AM] Sam Ruiz: hey, any chance I could grab the ladder back this weekend? need it for the christmas lights\n[Nov 7, 10:40 AM] Noa: oh no, I'm so sorry, I totally forgot!! I'll bring it over tomorrow morning\n[Nov 7, 10:41 AM] Sam Ruiz: no worries!",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Noa Lindqvist",
+            "Sam Ruiz"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-19-pottery.md",
+      "title": "pottery",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-19T08:10:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "pottery - still want to? the Thursday slot works around Juniper calls if they stay on Tuesdays. leaning yes. sign up this week?",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    }
+  ]
+}

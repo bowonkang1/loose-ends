@@ -18,11 +18,14 @@ describe('content scanner', () => {
     expect(findSensitiveContent('key sk-abcdefghijklmnopqrstu')).toContain('openai_key');
     expect(findSensitiveContent('mail jane@gmail.com')).toContain('non_example_email');
     expect(findSensitiveContent('/Users/someone/notes.md')).toContain('home_path');
+    expect(findSensitiveContent('call 503-555-0142')).toContain('phone_number');
+    expect(findSensitiveContent('see https://docs.real-company.io/x')).toContain('non_example_url');
+    expect(findSensitiveContent('see https://docs-share.example.net/r/1, auth PA-2026-0418827')).toEqual([]);
   });
 });
 
 describe('committed synthetic content', () => {
-  const committed = [...filesUnder('fixtures/synthetic'), ...filesUnder('traces/examples')];
+  const committed = [...filesUnder('fixtures/synthetic'), ...filesUnder('evaluation'), ...filesUnder('traces/examples')];
 
   it.each(committed)('%s contains no sensitive content', (file) => {
     expect(findSensitiveContent(readFileSync(path.join(REPO_ROOT, file), 'utf8'))).toEqual([]);

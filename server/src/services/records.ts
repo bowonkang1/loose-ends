@@ -6,7 +6,7 @@ import { newId } from '../db/ids.ts';
 import { parseInstant, toUtcIso } from '../lib/time.ts';
 import { parseInput } from './validation.ts';
 
-const recordInput = z.object({
+export const recordInputSchema = z.object({
   sourceType: z.enum(RECORD_SOURCE_TYPES),
   sourceRef: z.string().trim().min(1).max(1000),
   content: z.string().min(1),
@@ -18,7 +18,7 @@ const recordInput = z.object({
   isSynthetic: z.boolean().default(false),
   metadata: z.record(z.string(), z.unknown()).default({}),
 });
-export type RecordInput = z.input<typeof recordInput>;
+export type RecordInput = z.input<typeof recordInputSchema>;
 
 export function contentHash(content: string): string {
   return createHash('sha256').update(content.replace(/\r\n?/g, '\n')).digest('hex');
@@ -33,7 +33,7 @@ export function contentHash(content: string): string {
  * original is kept in metadata as `occurred_at_original`.
  */
 export function ingestRecord(db: Db, raw: RecordInput): { id: string; created: boolean } {
-  const input = parseInput(recordInput, raw);
+  const input = parseInput(recordInputSchema, raw);
   const hash = contentHash(input.content);
   const occurredAt = toUtcIso(input.occurredAt);
   const metadata =

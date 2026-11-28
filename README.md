@@ -68,6 +68,8 @@ A clean `npm ci` followed by `npm run verify` and a dev-server health check thro
   - error logs that can't leak record content
   - external and irreversible actions are blocked
 - `GET /api/health` and a placeholder status page
+- A synthetic dataset (`fixtures/synthetic/noa-lindqvist/`): one fictional person, 44 record deliveries (41 distinct) in an initial snapshot plus five weekly batches, and a sandbox loader (`server/src/sources/synthetic.ts`)
+- Evaluation targets for 13 scenarios plus an end-to-end demo (`evaluation/noa-lindqvist/`). These are targets only, kept separate from agent input, and are not agent results
 
 **Planned (not implemented):**
 - the autonomous agent (record extraction, reconciliation, LLM reasoning)
@@ -75,7 +77,8 @@ A clean `npm ci` followed by `npm run verify` and a dev-server health check thro
 - live monitoring (SSE)
 - an approval workflow for external actions
 - the final UI
-- Trap Pack scenarios
+- Trap Pack scenarios (the project's own adversarial cases are in `evaluation/`; the official Agentware Trap Pack has not been run)
+- An evaluation harness that runs the agent over the batches and scores it against `expected-outcomes.json`
 - trace writing
 - Treg and Graphify integrations
 

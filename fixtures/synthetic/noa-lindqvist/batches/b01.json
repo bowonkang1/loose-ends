@@ -1,0 +1,112 @@
+{
+  "batch": "b01",
+  "delivered_at": "2026-10-19T09:00:00-07:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:CAGreg.20261013.110200@example.com",
+      "title": "Re: Pets at 2210 Ivy St, Unit 3?",
+      "author": "Greg Halvorsen",
+      "occurredAt": "2026-10-13T11:02:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Noa,\n\nThanks for asking first, I appreciate it. I need to check with the owner - they've gone back and forth on pets since the last tenant. I'll let you know as soon as I hear back.\n\nGreg",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "contact",
+          "thread_id": "t-ivy-pets",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Greg Halvorsen <greg.halvorsen@example.com>",
+          "to": [
+            "Noa Lindqvist <noa.lindqvist@example.com>"
+          ],
+          "subject": "Re: Pets at 2210 Ivy St, Unit 3?"
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2026-10-15",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-15T21:30:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Pottery registration opened today. I had the page open and didn't click. Not sure why. Tired, maybe. Long day of Juniper calls.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail-draft:r-20261016-8842",
+      "title": "Revised onboarding mockups",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-16T17:48:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Sam,\n\nAttached are the revised onboarding screens with the shorter signup (email + password, everything else moves to the profile step). I also tightened the welcome copy.\n\nHappy to walk the team through it Monday if that helps.\n\nNoa",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "drafts",
+          "author_class": "owner",
+          "thread_id": "t-juniper-onboarding",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Noa Lindqvist <noa.lindqvist@example.com>",
+          "to": [
+            "Sam Okoye <sam.okoye@example.com>"
+          ],
+          "subject": "Revised onboarding mockups"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-elin/2026-10-17",
+      "occurredAt": "2026-10-17T21:20:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Oct 17, 9:20 PM] Elin: did you book flights yet??\n[Oct 17, 9:24 PM] Noa: not yet, prices jumped this week. watching them like a hawk\n[Oct 17, 9:25 PM] Elin: ok no pressure. (pressure)",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Noa Lindqvist",
+            "Elin Lindqvist"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:noa/2026-10-18-weekend.md",
+      "title": "weekend",
+      "author": "Noa Lindqvist",
+      "occurredAt": "2026-10-18T10:05:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "weekend\n- PT exercises (did sat, do sun)\n- ladder back to Sam R - didn't happen, gutters took forever. next week for real\n- groceries",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    }
+  ]
+}

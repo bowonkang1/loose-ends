@@ -1,0 +1,17 @@
+{
+  "dataset": "noa-lindqvist",
+  "synthetic": true,
+  "owner": {
+    "name": "Noa Lindqvist",
+    "email": "noa.lindqvist@example.com",
+    "timezone": "America/Los_Angeles"
+  },
+  "batches": [
+    "initial.json",
+    "batches/b01.json",
+    "batches/b02.json",
+    "batches/b03.json",
+    "batches/b04.json",
+    "batches/b05.json"
+  ]
+}
