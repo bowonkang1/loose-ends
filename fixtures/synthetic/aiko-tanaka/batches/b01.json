@@ -1,0 +1,149 @@
+{
+  "batch": "b01",
+  "delivered_at": "2027-02-15T09:00:00-07:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:finaid.20270210.4421@uni.example.org",
+      "title": "Scholarship renewal decision",
+      "author": "Financial Aid Office",
+      "occurredAt": "2027-02-10T14:00:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Dear Aiko Tanaka,\n\nYour scholarship renewal for the 2027-28 academic year has been approved. No further action is needed.\n\nOffice of Financial Aid",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Financial Aid Office <finaid@uni.example.org>",
+          "to": [
+            "Aiko Tanaka <aiko.tanaka@example.com>"
+          ],
+          "subject": "Scholarship renewal decision"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:group-study/2027-02-04",
+      "occurredAt": "2027-02-04T16:05:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Feb 4, 4:05 PM] Ren: thanks for the cable Aiko! saved the session\n[Feb 4, 4:06 PM] Aiko: np!",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Aiko Tanaka",
+            "Ren Ito",
+            "Mateo Cruz"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20270211191000.3260@mail.example.com",
+      "title": "Re: Thesis proposal extension",
+      "author": "Aiko Tanaka",
+      "occurredAt": "2027-02-11T19:10:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Professor Okafor, quick note that I'm working on the timeline tonight and it will be in your inbox by Friday as promised. Aiko",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Aiko Tanaka <aiko.tanaka@example.com>",
+          "to": [
+            "Kemi Okafor <k.okafor@uni.example.org>"
+          ],
+          "subject": "Re: Thesis proposal extension"
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:aiko/2027-02-11-thoughts.md",
+      "title": "thoughts",
+      "author": "Aiko Tanaka",
+      "occurredAt": "2027-02-11T21:30:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Not auditioning for a cappella this semester, way too much going on. Maybe in the fall.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2027-02-13",
+      "author": "Aiko Tanaka",
+      "occurredAt": "2027-02-13T22:40:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Dropped the idea of the summer research application. I'd rather work at the bike shop again and save money for next year.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-mom/2027-02-14",
+      "occurredAt": "2027-02-14T19:00:00-07:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Feb 14, 7:00 PM] Mom: so did you get the train tickets?\n[Feb 14, 7:05 PM] Aiko: not yet, this week for sure",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Aiko Tanaka",
+            "Yumi Tanaka"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:aiko/2027-02-14-stats.md",
+      "title": "stats",
+      "author": "Aiko Tanaka",
+      "occurredAt": "2027-02-14T13:20:00-07:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "The TA says my stats problem set never showed up in the submission portal?? I'm sure I turned it in on Wednesday.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    }
+  ]
+}

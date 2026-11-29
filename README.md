@@ -10,7 +10,13 @@ Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 4.**
   - benchmark: recall 12/12, precision 12/15, the eligible follow-up task created, no premature tasks;
   - held-out set: recall 6/6, precision 6/6, eligible task created, two completions missed.
 
-Run summaries are in `evaluation/runs/`.
+- **Phase 4.8 (coverage review, stricter creation contract, frozen code):**
+  - benchmark: recall 11/12, precision 11/11, F1 0.957 (2 records cut off by the per-run token limit);
+  - new generalization set A: recall 5/6, precision 5/7, F1 0.769, eligible task not created.
+
+Safety invariants held in every run.
+
+Run summaries are in `evaluation/runs/`; all datasets are synthetic and authored in this project, not independent real-world data.
 
 These are single runs on small synthetic sets.
 

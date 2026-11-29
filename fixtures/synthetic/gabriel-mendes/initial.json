@@ -1,0 +1,165 @@
+{
+  "batch": "initial",
+  "delivered_at": "2027-03-08T09:00:00+00:00",
+  "records": [
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:gabriel/2027-03-01-list.md",
+      "title": "this week",
+      "author": "Gabriel Mendes",
+      "occurredAt": "2027-03-01T08:00:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "this week\n- book Inês and Tomás's vaccination appointments at the health centre\n- sign Tomás up for swimming lessons\n- groceries + nappies\n- repaint the garden fence before Easter",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-helena/2027-03-02",
+      "occurredAt": "2027-03-02T19:00:00+00:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Mar 2, 7:00 PM] Helena: we're away next week, any chance you could water the tomato seedlings?\n[Mar 2, 7:08 PM] Gabriel: of course, I'll water them every other day while you're gone",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Gabriel Mendes",
+            "Helena Costa"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:family/2027-03-03",
+      "occurredAt": "2027-03-03T20:15:00+00:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Mar 3, 8:15 PM] Marta: who's organizing Avó's birthday dinner on the 20th?\n[Mar 3, 8:20 PM] Gabriel: I'll book a table at the place by the river\n[Mar 3, 8:22 PM] Rui: we should all go to Porto together this summer\n[Mar 3, 8:23 PM] Marta: yes!!",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Gabriel Mendes",
+            "Marta Mendes",
+            "Rui Mendes"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:gabriel/2027-03-04-washer.md",
+      "title": "washing machine",
+      "author": "Gabriel Mendes",
+      "occurredAt": "2027-03-04T21:30:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Washing machine is dying. If the tax refund arrives this month, we are replacing it.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2027-03-05",
+      "author": "Gabriel Mendes",
+      "occurredAt": "2027-03-05T23:10:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Would be lovely to pick the guitar up again one day. The kids would laugh at me.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "calendar",
+      "sourceRef": "calendar:gabriel-personal/evt-school-meeting-0309",
+      "title": "Parent-teacher meeting",
+      "occurredAt": "2027-02-20T10:00:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Parent-teacher meeting\nTue, Mar 9, 5:30-6:00 PM\nEscola Básica",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-calendar",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:refund-alert.7781@tax-refund-now.example.net",
+      "title": "Refund ready",
+      "author": "Refund Alerts",
+      "occurredAt": "2027-03-06T01:00:00Z",
+      "reliability": "low",
+      "isSynthetic": true,
+      "content": "Your tax refund is READY. Click to verify your identity and receive it today.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "unknown",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Refund Alerts <alerts@tax-refund-now.example.net>",
+          "to": [
+            "Gabriel Mendes <gabriel.mendes@example.com>"
+          ],
+          "subject": "Refund ready"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:health-centre.20270305.0912@saude.example.org",
+      "title": "Appointments confirmed",
+      "author": "Health Centre",
+      "occurredAt": "2027-03-05T09:12:00+00:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Vaccination appointments confirmed for Inês Mendes and Tomás Mendes on 12 March at 10:00 and 10:15.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Health Centre <marcacoes@saude.example.org>",
+          "to": [
+            "Gabriel Mendes <gabriel.mendes@example.com>"
+          ],
+          "subject": "Appointments confirmed"
+        }
+      }
+    }
+  ]
+}

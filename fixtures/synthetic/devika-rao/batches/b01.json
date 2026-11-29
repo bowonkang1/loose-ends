@@ -1,0 +1,140 @@
+{
+  "batch": "b01",
+  "delivered_at": "2027-01-26T09:00:00-05:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20270120083000.1288@mail.example.com",
+      "title": "Q4 metrics summary",
+      "author": "Devika Rao",
+      "occurredAt": "2027-01-20T08:30:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Hannah, here is the Q4 metrics summary for Thursday. Happy to walk through it beforehand.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Devika Rao <devika.rao@example.com>",
+          "to": [
+            "Hannah Cole <hcole@acme.example.com>"
+          ],
+          "subject": "Q4 metrics summary"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:finance.20270119.3310@acme.example.com",
+      "title": "Contractor budget",
+      "author": "Finance",
+      "occurredAt": "2027-01-19T15:00:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "The contractor budget for Q1 has been approved. Purchase order to follow.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Finance <finance@acme.example.com>",
+          "to": [
+            "Devika Rao <devika.rao@example.com>"
+          ],
+          "subject": "Contractor budget"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:team-leads/2027-01-20",
+      "occurredAt": "2027-01-20T10:00:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Jan 20, 10:00 AM] Marcus: half the team is remote that week, can we just do it online?\n[Jan 20, 10:06 AM] Devika: agreed, scrapping the venue, I'll set up a virtual offsite on the 4th instead",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Devika Rao",
+            "Marcus Webb",
+            "Lena Park"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2027-01-21",
+      "author": "Devika Rao",
+      "occurredAt": "2027-01-21T21:10:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Not submitting the conference talk this year. The topic isn't ready and I'd rather do it properly next time.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:finance.20270122.3402@acme.example.com",
+      "title": "Expense report",
+      "author": "Finance",
+      "occurredAt": "2027-01-22T10:30:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Devika, we have no December expense report on file for you. Please submit it by the 29th.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Finance <finance@acme.example.com>",
+          "to": [
+            "Devika Rao <devika.rao@example.com>"
+          ],
+          "subject": "Expense report"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-sam-lee/2027-01-25",
+      "occurredAt": "2027-01-25T12:10:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Jan 25, 12:10 PM] Sam: thanks for offering to help with my onboarding plan!\n[Jan 25, 12:14 PM] Devika: of course, I'll review it with you Friday afternoon",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Devika Rao",
+            "Sam Lee"
+          ]
+        }
+      }
+    }
+  ]
+}

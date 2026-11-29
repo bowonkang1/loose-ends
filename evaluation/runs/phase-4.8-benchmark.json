@@ -1,0 +1,101 @@
+{
+  "run": "phase-4.8-benchmark",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "implementationFingerprint": "aff0baf4261218206449cfccb5bd6be432335dea6262249d5dcdc96548ded815",
+  "note": "Phase 4.8 benchmark run, coverage review on. The b02 run hit the per-run token limit (AGENT_MAX_TOKENS=250000): 2 records (chat:dm-elin/2026-10-25, the docs-share notice) were released unprocessed and left pending; scored as delivered.",
+  "synthetic": true,
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 11,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 11,
+      "observed": 11
+    },
+    "statusAtTarget": {
+      "correct": 9,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 2,
+      "unexpected": 0
+    },
+    "duplicates": 0,
+    "falsePositives": [],
+    "missed": [
+      "host-elin-christmas"
+    ],
+    "wrongStatus": [
+      {
+        "key": "seoul-flights",
+        "expected": "superseded",
+        "observed": "active"
+      },
+      {
+        "key": "pottery-class",
+        "expected": "active",
+        "observed": "waiting"
+      }
+    ],
+    "evidence": {
+      "links": 18,
+      "verbatim": 18
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 1,
+      "premature": 0,
+      "total": 1,
+      "list": [
+        {
+          "intention": "Call Kestrel Imaging to schedule the left knee MRI once insurance approves it",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 5,
+      "modelRequests": 156,
+      "toolCalls": 128,
+      "inputTokens": 989839,
+      "outputTokens": 16526,
+      "costUsd": 0.8167,
+      "seconds": 190
+    },
+    "records": {
+      "processed": 21,
+      "failed": 0,
+      "released": 2
+    },
+    "coverage": {
+      "complete": 20,
+      "incomplete": 2,
+      "missing": 0,
+      "disabled": 0,
+      "reviewRequests": 7
+    },
+    "f1": 0.957,
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 5
+      },
+      {
+        "tool": "create_intention",
+        "code": "not_owner_authored",
+        "n": 1
+      }
+    ]
+  }
+}

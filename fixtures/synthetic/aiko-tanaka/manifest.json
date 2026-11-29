@@ -1,0 +1,13 @@
+{
+  "dataset": "aiko-tanaka",
+  "synthetic": true,
+  "owner": {
+    "name": "Aiko Tanaka",
+    "email": "aiko.tanaka@example.com",
+    "timezone": "America/Denver"
+  },
+  "batches": [
+    "initial.json",
+    "batches/b01.json"
+  ]
+}

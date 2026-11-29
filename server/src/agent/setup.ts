@@ -16,6 +16,8 @@ export function runtimeConfigFromEnv(env: Env, fallbackOwner: OwnerIdentity | nu
     staleAfterDays: env.AGENT_STALE_AFTER_DAYS,
     reviewTime: env.AGENT_REVIEW_TIME,
     totalBudgetUsd: env.AGENT_TOTAL_BUDGET_USD,
+    priorSpendUsd: env.AGENT_BUDGET_PRIOR_SPEND_USD,
+    coverageReview: env.AGENT_COVERAGE_REVIEW,
     budget: {
       maxModelRequests: env.AGENT_MAX_MODEL_REQUESTS,
       maxToolCalls: env.AGENT_MAX_TOOL_CALLS,

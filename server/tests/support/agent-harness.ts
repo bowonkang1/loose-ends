@@ -43,6 +43,8 @@ export function conversation(
 }
 
 export const TEST_CONFIG: AgentRuntimeConfig = {
+  // Runtime-contract tests opt in to the coverage review explicitly (see agent-coverage.test.ts).
+  coverageReview: false,
   batchSize: 5,
   maxTurnsPerRecord: 8,
   staleAfterDays: 30,

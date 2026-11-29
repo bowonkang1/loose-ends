@@ -216,7 +216,7 @@ describe('origin and draft rules (Phase 4.6)', () => {
     const accept = withProvenance("Sure, I'll review the budget by Thursday.", { connector: 'sandbox-mail', folder: 'sent', author_class: 'owner' }, 'high');
     const create = (recordId: string, excerpt: string) => [
       call('search_intentions', { query: 'budget' }),
-      call('create_intention', { title: 'Review the budget', commitmentLevel: 'explicit_commitment', originRecordId: recordId, originExcerpt: excerpt, reason: 'r' }),
+      call('create_intention', { title: 'Review the budget', category: 'future_commitment', ownerRole: 'owner_promised_someone', timing: 'future', establishedBy: 'the owner commits to doing this', originRecordId: recordId, originExcerpt: excerpt, reason: 'r' }),
     ];
     const { runtime } = makeAgent(db, conversation((v) => (v.turn > 1 ? 'done' : v.focusId === request ? create(request, 'review the budget') : create(accept, "I'll review the budget"))), { batchSize: 1 });
     const r1 = await runtime.runOnce('manual');

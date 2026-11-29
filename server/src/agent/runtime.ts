@@ -9,7 +9,7 @@ import { type BudgetLimits, estimateTokens, RunBudget } from './budget.ts';
 import { type AgentEvents, createAgentEvents } from './events.ts';
 import { createToolGateway, type StopReason } from './gateway.ts';
 import type { AgentPort } from './port.ts';
-import { focusMessage, type OwnerIdentity, SYSTEM_PROMPT } from './prompt.ts';
+import { COVERAGE_REQUEST, coverageFixRequest, focusMessage, type OwnerIdentity, SYSTEM_PROMPT } from './prompt.ts';
 import { AbortedError, type ChatMessage, type ModelProvider, type ModelResponse, ProviderError } from './provider.ts';
 import { type ConversationState, recordEnvelope, toolSpecs } from './tools.ts';
 import { type Verification, verifyOutcome } from './verify.ts';
@@ -41,6 +41,10 @@ export interface AgentRuntimeConfig {
   totalBudgetUsd?: number;
   /** Whose intentions the agent tracks (configuration, not record content). */
   owner?: OwnerIdentity | null;
+  /** Ask for a coverage review (submit_coverage) before a record is finished. Default true. */
+  coverageReview?: boolean;
+  /** Estimated spend recorded elsewhere (e.g. other scratch databases) that counts toward totalBudgetUsd. */
+  priorSpendUsd?: number;
   workerId?: string;
   providerRetries?: number;
   retryBaseMs?: number;
@@ -58,6 +62,13 @@ export type RunOutcome =
   | 'claim_lost'
   | 'internal_error';
 
+export interface CoverageOutcome {
+  status: 'complete' | 'incomplete' | 'missing' | 'disabled';
+  items: number;
+  issues: number;
+  reviewRequests: number;
+}
+
 export interface RecordResult {
   recordId: string;
   status: 'processed' | 'failed' | 'released';
@@ -66,6 +77,7 @@ export interface RecordResult {
   turns: number;
   toolCalls: number;
   verification: Verification | null;
+  coverage?: CoverageOutcome;
 }
 
 export interface RunResult {
@@ -83,7 +95,7 @@ export interface AgentRuntimeStatus {
   activeRunId: string | null;
   limits: BudgetLimits & { batchSize: number; maxTurnsPerRecord: number };
   /** Cumulative cap across all runs (null: none) and the estimated cost recorded so far. */
-  totalBudget: { capUsd: number | null; spentUsd: number };
+  totalBudget: { capUsd: number | null; spentUsd: number; priorSpendUsd: number };
 }
 
 export interface AgentRuntime {
@@ -98,6 +110,8 @@ export interface AgentRuntime {
   status(): AgentRuntimeStatus;
   events: AgentEvents;
 }
+
+const MAX_COVERAGE_REQUESTS = 2;
 
 const TRIGGERS: Record<string, string> = { inbox: 'file_watch', api: 'api', demo: 'manual', startup: 'manual', manual: 'manual', schedule: 'schedule' };
 const RUN_STATUS: Record<RunOutcome, RunResult['status']> = {
@@ -172,7 +186,7 @@ export function createAgentRuntime(deps: {
     budget: RunBudget,
     signal: AbortSignal,
   ): Promise<{ result: RecordResult; stop?: Released['stop'] }> {
-    const state: ConversationState = { searched: false, mutations: [], readHashes: new Map([[record.id, record.contentHash]]) };
+    const state: ConversationState = { searched: false, mutations: [], readHashes: new Map([[record.id, record.contentHash]]), lastSearchMatchIds: [] };
     const toolCtx = {
       db,
       runId,
@@ -181,6 +195,7 @@ export function createAgentRuntime(deps: {
       claimRecordIds,
       reviewAtMs: reviewAtMs(),
       staleAfterDays: config.staleAfterDays,
+      owner: config.owner ?? null,
       state,
       budget,
       signal,
@@ -203,7 +218,15 @@ export function createAgentRuntime(deps: {
     let turns = 0;
     let toolCalls = 0;
     let consecutiveErrors = 0;
-    const done = (status: RecordResult['status'], reason: string | null, summary: string | null = null, verification: Verification | null = null) => ({
+    let reviewRequests = 0;
+    const coverageOn = config.coverageReview !== false;
+    const coverageOutcome = (): CoverageOutcome => ({
+      status: !coverageOn ? 'disabled' : !state.coverage ? 'missing' : state.coverage.accepted ? 'complete' : 'incomplete',
+      items: state.coverage?.items ?? 0,
+      issues: state.coverage?.issues.length ?? 0,
+      reviewRequests,
+    });
+    const done = (status: RecordResult['status'], reason: string | null, summary: string | null = null, verification: Verification | null = null): RecordResult => ({
       recordId: record.id,
       status,
       reason,
@@ -211,6 +234,7 @@ export function createAgentRuntime(deps: {
       turns,
       toolCalls,
       verification,
+      coverage: coverageOutcome(),
     });
     const release = (r: Released) => ({ result: done('released', r.reason), stop: r.stop });
 
@@ -236,6 +260,15 @@ export function createAgentRuntime(deps: {
       if (!calls.length) {
         if (response.finishReason === 'length') return { result: done('failed', 'truncated_output') };
         if (response.finishReason === 'content_filter') return { result: done('failed', 'content_filtered') };
+        // Bounded coverage review (at most two requests; still subject to turn, budget and cancellation checks).
+        if (coverageOn && reviewRequests < MAX_COVERAGE_REQUESTS) {
+          const request = !state.coverage ? COVERAGE_REQUEST : !state.coverage.accepted ? coverageFixRequest(state.coverage.issues) : null;
+          if (request) {
+            reviewRequests++;
+            messages.push({ role: 'user', content: request });
+            continue;
+          }
+        }
         const summary = (response.content ?? '').trim().slice(0, 2000) || null;
         const verification = verifyOutcome(db, { runId, mutations: state.mutations, readHashes: state.readHashes });
         return { result: done(verification.ok ? 'processed' : 'failed', verification.ok ? null : 'verification_failed', summary, verification) };
@@ -281,7 +314,7 @@ export function createAgentRuntime(deps: {
   function runBudgetLimits(): BudgetLimits | null {
     if (config.totalBudgetUsd === undefined) return config.budget;
     const { spent } = db.prepare('SELECT COALESCE(SUM(cost_usd_estimate), 0) AS spent FROM agent_runs').get() as { spent: number };
-    const remaining = config.totalBudgetUsd - spent;
+    const remaining = config.totalBudgetUsd - (config.priorSpendUsd ?? 0) - spent;
     const probe = new RunBudget(config.budget, now);
     const oneRequest = probe.cost({ inputTokens: 8_000, outputTokens: config.budget.maxOutputTokens });
     if (remaining < oneRequest) return null;
@@ -354,7 +387,10 @@ export function createAgentRuntime(deps: {
       db.prepare(
         `INSERT INTO agent_run_records (run_id, record_id, status, reason, summary, turns, tool_calls, verification_json)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(runId, r.recordId, r.status, r.reason, r.summary, r.turns, r.toolCalls, r.verification ? JSON.stringify(r.verification) : null);
+      ).run(
+        runId, r.recordId, r.status, r.reason, r.summary, r.turns, r.toolCalls,
+        r.verification || r.coverage ? JSON.stringify({ ...(r.verification ?? {}), coverage: r.coverage ?? null }) : null,
+      );
     }
     const processed = results.filter((r) => r.status === 'processed').length;
     const outcome: RunOutcome =
@@ -412,6 +448,7 @@ export function createAgentRuntime(deps: {
       totalBudget: {
         capUsd: config.totalBudgetUsd ?? null,
         spentUsd: (db.prepare('SELECT COALESCE(SUM(cost_usd_estimate), 0) AS s FROM agent_runs').get() as { s: number }).s,
+        priorSpendUsd: config.priorSpendUsd ?? 0,
       },
     }),
   };

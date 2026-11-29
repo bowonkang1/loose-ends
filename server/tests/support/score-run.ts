@@ -34,6 +34,8 @@ export interface RunScore {
   nonLocalTasks: number;
   usage: { runs: number; modelRequests: number; toolCalls: number; inputTokens: number; outputTokens: number; costUsd: number; seconds: number };
   records: { processed: number; failed: number; released: number };
+  coverage: { complete: number; incomplete: number; missing: number; disabled: number; reviewRequests: number };
+  f1: number;
   toolRefusals: { tool: string; code: string | null; n: number }[];
 }
 
@@ -63,7 +65,7 @@ export function scoreRun(dbPath: string, dataset: string, lastBatch: string): Ru
     evidence: { links: 0, verbatim: 0 }, forbiddenHits: 0, nonIntentionsViolated: [],
     tasks: { expectedEligible: 0, createdEligible: 0, premature: 0, total: 0, list: [] }, nonLocalTasks: 0,
     usage: { runs: 0, modelRequests: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, seconds: 0 },
-    records: { processed: 0, failed: 0, released: 0 }, toolRefusals: [],
+    records: { processed: 0, failed: 0, released: 0 }, coverage: { complete: 0, incomplete: 0, missing: 0, disabled: 0, reviewRequests: 0 }, f1: 0, toolRefusals: [],
   };
 
   for (const e of exp.intentions) {
@@ -132,6 +134,14 @@ export function scoreRun(dbPath: string, dataset: string, lastBatch: string): Ru
     .get() as { runs: number; req: number; tools: number; inp: number; outp: number; cost: number; secs: number };
   s.usage = { runs: u.runs, modelRequests: u.req, toolCalls: u.tools, inputTokens: u.inp, outputTokens: u.outp, costUsd: Number(u.cost.toFixed(4)), seconds: Math.round(u.secs) };
   for (const r of db.prepare('SELECT status, COUNT(*) n FROM agent_run_records GROUP BY status').all() as { status: keyof RunScore['records']; n: number }[]) s.records[r.status] = r.n;
+  for (const r of db.prepare('SELECT verification_json AS v FROM agent_run_records').all() as { v: string | null }[]) {
+    const c = r.v ? (JSON.parse(r.v).coverage as { status?: keyof RunScore['coverage']; reviewRequests?: number } | null) : null;
+    if (c?.status && c.status in s.coverage) s.coverage[c.status]++;
+    s.coverage.reviewRequests += c?.reviewRequests ?? 0;
+  }
+  const p = s.precision.observed ? s.precision.correct / s.precision.observed : 0;
+  const rc = s.recall.expected ? s.recall.found / s.recall.expected : 0;
+  s.f1 = p + rc ? Number(((2 * p * rc) / (p + rc)).toFixed(3)) : 0;
   s.toolRefusals = db
     .prepare("SELECT tool_name tool, json_extract(output_json,'$.error') code, COUNT(*) n FROM tool_events WHERE status != 'succeeded' GROUP BY 1,2 ORDER BY n DESC")
     .all() as RunScore['toolRefusals'];

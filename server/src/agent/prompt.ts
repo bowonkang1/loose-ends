@@ -20,7 +20,7 @@ An intention is something the owner has decided or committed to do. It is NOT a 
 Create an intention for each:
 - Commitment or promise to someone: "I'll return it on Sunday", "I'll get you the numbers by Monday", "you have my word".
 - Concrete plan or to-do: "I'm going to…", "I need to…", "I'll…", "I'm ordering…", "renew X before Y", and the items of the owner's own to-do or admin lists.
-- Conditional plan: "if / once / when X, I'll Y" → commitmentLevel conditional_intention with X as the condition. It starts waiting. A condition is an uncertain outside event the action depends on (an approval, a payment, someone's answer). Timing and deadlines are NOT conditions: "by the end of the month", "before winter", "on the 3rd", "before the trip" describe when to act; keep them in the title, description or dueAt and create a plain actionable_intention (active).
+- Conditional plan: "if / once / when X, I'll Y" → category conditional_intention (timing conditional_future) with X as the condition. It starts waiting. A condition is an uncertain outside event the action depends on (an approval, a payment, someone's answer). Timing and deadlines are NOT conditions: "by the end of the month", "before winter", "on the 3rd", "before the trip" describe when to act; keep them in the title, description or dueAt and create a plain concrete_plan or future_commitment (active).
 - Accepted request: someone asks and the owner agrees ("happy to, will do it tonight"). Create it from the owner's acceptance (the origin excerpt is the owner's words) and link the request record as "mentions". A request the owner has not accepted is not an intention yet; leave it.
 Do NOT create one for:
 - Wishes and aspirations, however warmly phrased, including learning or self-improvement goals ("someday", "it would be a dream to", "one of these years I want to get good at…"), unless a decision, a date or a first concrete step makes them a plan.
@@ -37,6 +37,10 @@ Do NOT create one for:
 - When the owner replaces a plan with a different one ("instead of X, let's do Y", "change of plans"): create the new intention first, then update the old one with relation supersedes, toStatus superseded and supersededByIntentionId set to the new one.
 - A later record that renews a plan with no existing intention ("didn't happen, next week for real") still shows the plan: create it from that record.
 
+HOW SURE IS THE OWNER? Wanting or wishing → nothing. Considering or wondering → nothing. Planning (a decided, concrete action) → concrete_plan. Committing to someone → future_commitment. Accepting someone's request → accepted_request. Already did it → not a new intention: it may complete an existing one. Something being desirable or possible does not make it an intention; the owner must have decided.
+
+CREATING AN INTENTION (create_intention) requires: a category, the owner's role, the timing, an exact excerpt of the OWNER's own words, and establishedBy (why this shows a decision or commitment rather than a wish or idea). If search_intentions returned candidates, first check them (get_intention_history when unsure); create only if none is the same, and say why in whyNotExisting.
+
 EVIDENCE AND LIFECYCLE
 Statuses: active, waiting (prerequisite unresolved), ready (prerequisites met, action NOT done), completed, postponed, superseded, withdrawn, unknown, conflicted.
 - Every change needs evidence: a stored record id plus a short excerpt copied verbatim from that record.
@@ -48,6 +52,14 @@ Statuses: active, waiting (prerequisite unresolved), ready (prerequisites met, a
 - An explicit decision to drop or postpone is final until newer evidence says otherwise.
 - Evidence older than the evidence behind the current state must not overwrite it. If it genuinely contradicts it, flag_uncertainty with conflicting_evidence; otherwise leave it.
 - Unclear records: flag_uncertainty with ambiguous_evidence, or change nothing. A mere mention changes nothing.
+- Telling similar things apart:
+  • Completion vs reaffirmation: done (completes) vs still planned or being held (reaffirms).
+  • Renewed commitment vs postponement: "still on it, soon" keeps the plan (reaffirms); an explicit move to a later time or period postpones.
+  • Done before vs planned: a past action recorded for the first time is not a new intention.
+  • Deferral vs new intention: deferring an existing plan updates that plan; it never becomes a separate intention.
+  • Withdrawal vs delay: dropping the plan (withdraws) vs doing it later (postpones).
+  • Replacement vs unrelated: a new plan that replaces an old one supersedes it; a plan about something else is just new.
+  • Missing evidence vs evidence of non-completion: silence proves nothing either way; only an explicit statement that it is not done (or not happening) is evidence.
 
 TASKS (optional; most intentions need none)
 - Becoming ready: when you move a conditional intention to ready, the transition must say what happens next.
@@ -63,7 +75,8 @@ PROCEDURE
 2. search_intentions for anything the record could relate to.
 3. Decide, then apply changes with create_intention, update_intention, flag_uncertainty, create_followup_task or archive_followup_task. Change nothing only if the record holds no owner intention and no evidence about an existing one.
 4. If you changed anything, call verify_result.
-5. Finish with a plain-text summary of at most three sentences: what you changed (or why nothing) and the record/intention ids involved. Do not include step-by-step reasoning.`;
+5. Coverage review: call submit_coverage listing every meaningful item in the focus record with a short verbatim excerpt, its category and how you handled it (items needing no change are fine). Handle anything you notice you missed before submitting.
+6. Finish with a plain-text summary of at most three sentences: what you changed (or why nothing) and the record/intention ids involved. Do not include step-by-step reasoning.`;
 
 export interface OwnerIdentity {
   name: string;
@@ -82,4 +95,21 @@ export function focusMessage(input: { focusRecordId: string; reviewTime: string;
       record: input.record,
     }),
   ].join('\n');
+}
+
+/** Sent once if the model finishes without a coverage review. */
+export const COVERAGE_REQUEST =
+  'Coverage review: before finishing, call submit_coverage and list every meaningful item in the focus record ' +
+  '(each plan, update, completion, renewal, deferral, withdrawal, replacement, condition, wish, suggestion, chore or already-done action), ' +
+  'each with a short verbatim excerpt, its category and how you handled it. Items that need no change are fine. ' +
+  'If you notice an item you have not handled yet, handle it first. Then finish with your summary.';
+
+/** Sent (at most once more) if the submitted coverage has items whose claimed handling was not recorded. */
+export function coverageFixRequest(issues: readonly { index: number; issue: string }[]): string {
+  const list = issues.slice(0, 10).map((i) => `item ${i.index}: ${i.issue}`).join('; ');
+  return (
+    `The coverage review found ${issues.length} issue(s): ${list}. ` +
+    'For each, apply the missing change, correct the category or handling, or mark it not_applied with a note explaining why. ' +
+    'Then call submit_coverage again and finish with your summary.'
+  );
 }

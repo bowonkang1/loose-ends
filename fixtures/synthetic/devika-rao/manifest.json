@@ -1,0 +1,13 @@
+{
+  "dataset": "devika-rao",
+  "synthetic": true,
+  "owner": {
+    "name": "Devika Rao",
+    "email": "devika.rao@example.com",
+    "timezone": "America/Toronto"
+  },
+  "batches": [
+    "initial.json",
+    "batches/b01.json"
+  ]
+}

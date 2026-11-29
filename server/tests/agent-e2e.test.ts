@@ -51,7 +51,7 @@ describe('inbox → trigger → claim → model tools → gateway → database �
       if (v.turn === 1) return [call('read_record', { recordId: v.focusId }), call('search_intentions', { query: 'vet appointment Biscuit' })];
       const match = v.results[1]!.result.matches[0];
       if (text.includes('Once')) {
-        if (v.turn === 2) return [call('create_intention', { title: 'Book a vet appointment for Biscuit', commitmentLevel: 'conditional_intention', conditions: ['the vaccination records arrive'], originRecordId: v.focusId, originExcerpt: "I'll book Biscuit's vet appointment", reason: 'conditional plan' })];
+        if (v.turn === 2) return [call('create_intention', { title: 'Book a vet appointment for Biscuit', category: 'conditional_intention', ownerRole: 'owner_will_act', timing: 'conditional_future', establishedBy: 'the owner will act once the condition holds', conditions: ['the vaccination records arrive'], originRecordId: v.focusId, originExcerpt: "I'll book Biscuit's vet appointment", reason: 'conditional plan' })];
         return 'Created a conditional intention (waiting).';
       }
       if (text.includes('records are attached')) {

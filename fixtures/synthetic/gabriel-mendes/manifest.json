@@ -1,0 +1,13 @@
+{
+  "dataset": "gabriel-mendes",
+  "synthetic": true,
+  "owner": {
+    "name": "Gabriel Mendes",
+    "email": "gabriel.mendes@example.com",
+    "timezone": "Europe/Lisbon"
+  },
+  "batches": [
+    "initial.json",
+    "batches/b01.json"
+  ]
+}

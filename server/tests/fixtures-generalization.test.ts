@@ -14,7 +14,7 @@ import { loadExpectedOutcomes } from './support/expected-outcomes.ts';
 // The small extra sets: Phase 4.6 generalization (theo-albrecht) and Phase 4.7 held-out (marisol-vega).
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(path.join(dir, n)).isDirectory() ? files(path.join(dir, n)) : [path.join(dir, n)]));
 
-describe.each(['theo-albrecht', 'marisol-vega'])('dataset %s', (DATASET) => {
+describe.each(['theo-albrecht', 'marisol-vega', 'aiko-tanaka', 'devika-rao', 'gabriel-mendes'])('dataset %s', (DATASET) => {
   const data = loadSyntheticDataset(DATASET);
   const expected = loadExpectedOutcomes(DATASET);
   const all = data.batches.flatMap((b, i) => b.records.map((r) => ({ ...r, batch: b.batch, batchIndex: i })));

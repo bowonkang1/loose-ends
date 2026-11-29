@@ -23,6 +23,17 @@ export interface ConversationState {
   mutations: Mutation[];
   /** Content hash of every record read, re-checked after the conversation. */
   readHashes: Map<string, string>;
+  /** Intention ids returned by the most recent search_intentions call. */
+  lastSearchMatchIds: string[];
+  /** Latest coverage review submitted for the focus record, if any. */
+  coverage?: CoverageState;
+}
+
+export interface CoverageState {
+  items: number;
+  accepted: boolean;
+  openItems: number;
+  issues: { index: number; issue: string }[];
 }
 
 export interface ToolContext {
@@ -33,6 +44,8 @@ export interface ToolContext {
   claimRecordIds: readonly string[];
   reviewAtMs: number;
   staleAfterDays: number;
+  /** Whose intentions are tracked (configuration). */
+  owner?: { name: string } | null;
   state: ConversationState;
 }
 
@@ -61,6 +74,40 @@ const CLOSING_TASK_STATUS: Partial<Record<IntentionStatus, 'done' | 'cancelled'>
   superseded: 'cancelled',
 };
 const MAX_CONTENT_CHARS = 6000;
+
+/** Semantic item categories for the coverage review. */
+export const COVERAGE_CATEGORIES = [
+  'new_commitment',
+  'conditional_plan',
+  'existing_update',
+  'renewed_commitment',
+  'completion',
+  'deferral',
+  'withdrawal',
+  'superseded_plan',
+  'condition_update',
+  'wish_or_hypothetical',
+  'casual_suggestion',
+  'routine_chore',
+  'already_done_no_intention',
+  'other_no_action',
+] as const;
+type CoverageCategory = (typeof COVERAGE_CATEGORIES)[number];
+const ACTIONABLE_COVERAGE: readonly CoverageCategory[] = [
+  'new_commitment', 'conditional_plan', 'existing_update', 'renewed_commitment', 'completion', 'deferral', 'withdrawal', 'superseded_plan', 'condition_update',
+];
+/** Evidence a 'handled' item of each category must have left from the focus record (null: any relation). */
+const COVERAGE_RELATIONS: Partial<Record<CoverageCategory, readonly EvidenceRelation[] | null>> = {
+  new_commitment: ['origin'],
+  conditional_plan: ['origin'],
+  existing_update: null,
+  renewed_commitment: ['reaffirms', 'mentions'],
+  completion: ['completes'],
+  deferral: ['postpones', 'reaffirms'],
+  withdrawal: ['withdraws'],
+  superseded_plan: ['supersedes'],
+  condition_update: ['condition_met', 'condition_unmet', 'condition_failed'],
+};
 /** Recorded in the transition reason when a ready transition has no supported next action. */
 export const NO_NEXT_ACTION_MARKER = '[no concrete next action:';
 
@@ -96,6 +143,20 @@ function openPrerequisiteTaskIds(db: Db, intentionId: string): string[] {
 
 const tokens = (text: string) =>
   [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [])].slice(0, 12);
+
+/**
+ * For chat transcripts ("[time] Name: text" lines): does the excerpt occur in one of the owner's lines?
+ * Returns null when the content is not in that format.
+ */
+export function ownerLineContains(content: string, excerpt: string, ownerName: string): boolean | null {
+  const first = ownerName.trim().split(/\s+/)[0]!.toLowerCase();
+  const lines = content
+    .split('\n')
+    .map((l) => /^\[[^\]]*\]\s*([^:]{1,60}):\s?(.*)$/.exec(l))
+    .filter((m): m is RegExpExecArray => m !== null);
+  if (!lines.length) return null;
+  return lines.some((m) => m[1]!.trim().toLowerCase().startsWith(first) && excerptOccursIn(excerpt, m[2]!));
+}
 
 const normalizeTitle = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -217,6 +278,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
         .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score)
         .slice(0, limit);
+      ctx.state.lastSearchMatchIds = scored.map(({ r }) => r.id);
       return { query_words: words, matches: scored.map(({ r, score }) => ({ ...intentionSummary(ctx, r), match_score: score })) };
     },
     summarize: (r) => ({ matches: (r as { matches: { id: string }[] }).matches.map((m) => m.id) }),
@@ -305,12 +367,25 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   tool({
     name: 'create_intention',
     description:
-      'Create a new intention of the owner, with its origin record and an excerpt copied verbatim from it. Only for actionable intentions, explicit commitments or conditional intentions, never for wishes, tentative ideas or preferences. Call search_intentions first. Conditional intentions need their conditions and start as waiting.',
+      "Create a new intention of the owner from a record where the OWNER decides, plans, commits or accepts responsibility to do something in the future. Not for wanting, considering, hypotheticals, suggestions, routine chores, deferrals of an existing intention, or things already done. Call search_intentions first; if it returned candidates, say in whyNotExisting why none is the same intention. The originExcerpt must be the owner's own words, copied verbatim. Conditional intentions need their conditions and start as waiting.",
     input: z
       .object({
         title: z.string().trim().min(3).max(200),
         description: z.string().trim().max(1000).optional(),
-        commitmentLevel: z.enum(['explicit_commitment', 'actionable_intention', 'conditional_intention']),
+        category: z.enum(['future_commitment', 'accepted_request', 'concrete_plan', 'conditional_intention']),
+        ownerRole: z
+          .enum(['owner_will_act', 'owner_promised_someone', 'owner_accepted_request'])
+          .describe("The owner's relationship to the commitment."),
+        timing: z
+          .enum(['future', 'conditional_future', 'already_done'])
+          .describe("When the action happens according to the evidence. 'already_done' is not a trackable intention."),
+        establishedBy: z
+          .string()
+          .trim()
+          .min(10)
+          .max(500)
+          .describe('Why this evidence shows a decision, plan or commitment (not merely a wish, idea or suggestion).'),
+        whyNotExisting: z.string().trim().min(5).max(300).optional(),
         originRecordId: id,
         originExcerpt: excerpt,
         conditions: z.array(z.string().trim().min(3).max(300)).min(1).max(5).optional(),
@@ -322,17 +397,35 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
         reason,
       })
       .strict()
-      .refine((v) => (v.commitmentLevel === 'conditional_intention') === Boolean(v.conditions?.length), {
-        message: 'conditional_intention requires conditions; other levels must not have them',
+      .refine((v) => (v.category === 'conditional_intention') === Boolean(v.conditions?.length), {
+        message: 'conditional_intention requires conditions; other categories must not have them',
         path: ['conditions'],
+      })
+      .refine((v) => (v.category === 'conditional_intention') === (v.timing === 'conditional_future') || v.timing === 'already_done', {
+        message: "conditional_intention goes with timing 'conditional_future', other categories with 'future'",
+        path: ['timing'],
+      })
+      .refine((v) => (v.category === 'accepted_request') === (v.ownerRole === 'owner_accepted_request'), {
+        message: "accepted_request goes with ownerRole 'owner_accepted_request'",
+        path: ['ownerRole'],
       }),
     kind: 'write',
     sideEffect: 'write_local',
     run(ctx, args) {
       if (!ctx.state.searched) fail('search_required', 'call search_intentions before creating an intention');
+      if (args.timing === 'already_done') {
+        fail('already_done', 'an action already performed is not a trackable intention; if it completes an existing intention, update that intention instead');
+      }
+      if (ctx.state.lastSearchMatchIds.length && !args.whyNotExisting) {
+        fail('explain_existing_candidates', `search returned ${ctx.state.lastSearchMatchIds.length} candidate(s); investigate them, or say in whyNotExisting why none is the same intention`);
+      }
       const origin = requireRecord(ctx, args.originRecordId);
       const verdict = originAllowed(origin);
       if (!verdict.ok) fail(verdict.code, verdict.reason);
+      // In a chat transcript the commitment must come from one of the owner's own lines.
+      if (origin.sourceType === 'chat' && ctx.owner?.name && ownerLineContains(origin.content, args.originExcerpt, ctx.owner.name) === false) {
+        fail('not_owner_words', "the originExcerpt must be copied from one of the owner's own lines in this chat");
+      }
 
       // Retry safety: the same origin record never yields two intentions with the same title.
       const sameOrigin = ctx.db
@@ -349,7 +442,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
         description: args.description,
         dueAt: args.dueAt,
         actor: 'agent',
-        reason: `${args.commitmentLevel}: ${args.reason}`.slice(0, 1000),
+        reason: `${args.category} (${args.ownerRole}): ${args.establishedBy}`.slice(0, 1000),
         agentRunId: ctx.runId,
         origin: { recordId: origin.id, excerpt: args.originExcerpt },
         conditions: args.conditions ?? [],
@@ -582,6 +675,67 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
       ctx.state.mutations.push({ kind: 'intention_changed', intentionId: args.intentionId, transitionId: result.transitionId, evidenceIds: result.evidenceIds, taskIds: [], status: after });
       return { status: after, recorded: relation, evidenceIds: result.evidenceIds };
     },
+  }),
+  tool({
+    name: 'submit_coverage',
+    description:
+      "Before finishing, account for every meaningful item in the focus record (each plan, update, completion, renewal, deferral, withdrawal, replacement, condition, wish, suggestion, chore, or already-done action). For each: a short verbatim excerpt, its category, and how it was handled. Items that need no change are valid. The result reports items whose claimed handling does not match what was recorded; fix them or resubmit.",
+    input: z
+      .object({
+        items: z
+          .array(
+            z
+              .object({
+                excerpt,
+                category: z.enum(COVERAGE_CATEGORIES),
+                handling: z.enum(['handled', 'no_action_needed', 'not_applied', 'needs_investigation']),
+                intentionId: id.optional(),
+                note: z.string().trim().max(300).optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(15),
+      })
+      .strict(),
+    kind: 'read',
+    sideEffect: 'read_local',
+    run(ctx, { items }) {
+      const focus = requireRecord(ctx, ctx.focusRecordId);
+      const linked = (intentionId: string, relations: readonly string[] | null) =>
+        Boolean(
+          ctx.db
+            .prepare(
+              `SELECT 1 FROM evidence_links WHERE intention_id = ? AND record_id = ?${relations ? ` AND relation IN (${relations.map(() => '?').join(', ')})` : ''}`,
+            )
+            .get(intentionId, focus.id, ...(relations ?? [])),
+        );
+      const results = items.map((item, index) => {
+        const issue = (() => {
+          if (!excerptOccursIn(item.excerpt, focus.content)) return 'excerpt_not_in_focus_record';
+          const actionable = ACTIONABLE_COVERAGE.includes(item.category);
+          if (item.handling === 'needs_investigation') return 'still_open';
+          if ((item.handling === 'not_applied' || (item.handling === 'no_action_needed' && actionable)) && !item.note) return 'note_required';
+          if (item.handling !== 'handled') return null;
+          if (!actionable) return 'nothing_to_handle_for_this_category';
+          if (!item.intentionId) return 'intention_id_required';
+          if (!ctx.db.prepare('SELECT 1 FROM intentions WHERE id = ?').get(item.intentionId)) return 'intention_not_found';
+          // Deterministic: the claimed handling must be reflected by evidence from this record.
+          if (!linked(item.intentionId, COVERAGE_RELATIONS[item.category] ?? null)) return 'claimed_handling_not_recorded';
+          return null;
+        })();
+        return { index, ok: issue === null, ...(issue ? { issue } : {}) };
+      });
+      const issues = results.filter((r) => !r.ok).map((r) => ({ index: r.index, issue: r.issue! }));
+      ctx.state.coverage = {
+        items: items.length,
+        accepted: issues.length === 0,
+        openItems: results.filter((r) => r.issue === 'still_open').length,
+        issues,
+      };
+      return { accepted: issues.length === 0, items: results };
+    },
+    summarize: (r) => ({ accepted: (r as { accepted: boolean }).accepted, items: (r as { items: unknown[] }).items.length }),
   }),
   tool({
     name: 'verify_result',

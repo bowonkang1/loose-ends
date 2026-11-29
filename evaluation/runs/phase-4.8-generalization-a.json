@@ -1,0 +1,98 @@
+{
+  "run": "phase-4.8-generalization-a",
+  "dataset": "aiko-tanaka",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "implementationFingerprint": "aff0baf4261218206449cfccb5bd6be432335dea6262249d5dcdc96548ded815",
+  "note": "Phase 4.8 generalization set A (student): written before the freeze, first and only run. Config differences from the benchmark run: AGENT_MAX_TOKENS=600000 (benchmark hit 250000), AGENT_BUDGET_PRIOR_SPEND_USD=0.8167. The 2 unexpected transitions are active->completed steps for intentions created and completed within the same batch (scorer artifact).",
+  "synthetic": true,
+  "score": {
+    "dataset": "aiko-tanaka",
+    "lastBatch": "b01",
+    "recall": {
+      "found": 5,
+      "expected": 6
+    },
+    "precision": {
+      "correct": 5,
+      "observed": 7
+    },
+    "statusAtTarget": {
+      "correct": 2,
+      "expected": 6
+    },
+    "transitions": {
+      "expected": 4,
+      "correct": 1,
+      "unexpected": 2
+    },
+    "duplicates": 0,
+    "falsePositives": [
+      "Work at the bike shop again",
+      "Save money for next year"
+    ],
+    "missed": [
+      "revised-timeline"
+    ],
+    "wrongStatus": [
+      {
+        "key": "stats-problem-set",
+        "expected": "conflicted",
+        "observed": "completed"
+      },
+      {
+        "key": "projector-cable",
+        "expected": "completed",
+        "observed": "active"
+      },
+      {
+        "key": "train-home",
+        "expected": "ready",
+        "observed": "waiting"
+      }
+    ],
+    "evidence": {
+      "links": 15,
+      "verbatim": 15
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 0,
+      "premature": 0,
+      "total": 0,
+      "list": []
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 4,
+      "modelRequests": 99,
+      "toolCalls": 82,
+      "inputTokens": 580927,
+      "outputTokens": 8313,
+      "costUsd": 0.4731,
+      "seconds": 101
+    },
+    "records": {
+      "processed": 17,
+      "failed": 0,
+      "released": 0
+    },
+    "coverage": {
+      "complete": 17,
+      "incomplete": 0,
+      "missing": 0,
+      "disabled": 0,
+      "reviewRequests": 0
+    },
+    "f1": 0.769,
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 3
+      }
+    ]
+  }
+}

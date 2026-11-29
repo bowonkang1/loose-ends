@@ -56,6 +56,10 @@ export const envSchema = z
     AGENT_MAX_COST_USD: z.coerce.number().min(0).max(100).default(0.5),
     // Optional cap on the estimated cost of ALL runs recorded in the database (unset: no cumulative cap).
     AGENT_TOTAL_BUDGET_USD: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().min(0).max(1000).optional()),
+    // Estimated spend from other databases that counts toward AGENT_TOTAL_BUDGET_USD (runs spread over several databases).
+    AGENT_BUDGET_PRIOR_SPEND_USD: z.coerce.number().min(0).max(1000).default(0),
+    // Ask the model for a coverage review of every item in a record before finishing it.
+    AGENT_COVERAGE_REVIEW: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
     // USD per million tokens. Defaults are gpt-5.4-mini list prices; check OpenAI's pricing page.
     AGENT_PRICE_INPUT_PER_MTOK: z.coerce.number().min(0).default(0.75),
     AGENT_PRICE_OUTPUT_PER_MTOK: z.coerce.number().min(0).default(4.5),

@@ -1,0 +1,124 @@
+{
+  "batch": "b01",
+  "delivered_at": "2027-03-17T09:00:00+00:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:at.20270310.4410@financas.example.org",
+      "title": "Reembolso",
+      "author": "Tax Authority",
+      "occurredAt": "2027-03-10T12:00:00+00:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Your 2026 income tax refund has been paid to your registered account.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Tax Authority <reembolsos@financas.example.org>",
+          "to": [
+            "Gabriel Mendes <gabriel.mendes@example.com>"
+          ],
+          "subject": "Reembolso"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-marta/2027-03-12",
+      "occurredAt": "2027-03-12T18:00:00+00:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Mar 12, 6:00 PM] Marta: the riverside place is fully booked on the 20th :(\n[Mar 12, 6:10 PM] Gabriel: ok, let's do a lunch at ours on the 21st instead, I'll cook",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Gabriel Mendes",
+            "Marta Mendes"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:gabriel/2027-03-13-swim.md",
+      "title": "swimming",
+      "author": "Gabriel Mendes",
+      "occurredAt": "2027-03-13T10:00:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Tomás really doesn't want swimming lessons right now. Not signing him up, we'll revisit when he asks.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:gabriel/2027-03-13-garden.md",
+      "title": "garden",
+      "author": "Gabriel Mendes",
+      "occurredAt": "2027-03-13T16:20:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Rain all week. Moving the fence painting to May. Watered Helena's seedlings again today.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-helena/2027-03-15",
+      "occurredAt": "2027-03-15T20:00:00+00:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Mar 15, 8:00 PM] Helena: back home! the seedlings look amazing, thank you so much\n[Mar 15, 8:02 PM] Gabriel: anytime!",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Gabriel Mendes",
+            "Helena Costa"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:gabriel/2027-03-16-washer.md",
+      "title": "washing machine",
+      "author": "Gabriel Mendes",
+      "occurredAt": "2027-03-16T21:00:00+00:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Refund came in. Haven't decided which machine yet, still comparing.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    }
+  ]
+}

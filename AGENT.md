@@ -165,11 +165,12 @@ record queued (inbox / API / demo)
 | `search_intentions` | read | Word match plus staleness; marks the conversation as searched |
 | `get_intention_history` | read | — |
 | `search_evidence` | read | Snippets labeled untrusted |
-| `create_intention` | write | Requires a prior search; origin can't be a low-reliability record or one the connector attributes to a contact or organization (an accepted request originates from the owner's acceptance); conditional ⇔ conditions; same origin and title is deduplicated |
+| `create_intention` | write | Phase 4.8 contract: `category` (future commitment, accepted request, concrete plan or conditional), `ownerRole`, `timing`, `establishedBy` (why this is a decision rather than a wish), verbatim owner excerpt. Refused: timing `already_done`; inconsistent category, role or timing; unexplained candidates from the last search (`whyNotExisting`); an excerpt from someone else's line in a chat. Also requires a prior search; origin can't be a low-reliability record or one the connector attributes to a contact or organization (an accepted request originates from the owner's acceptance); conditional ⇔ conditions; same origin and title is deduplicated |
 | `update_intention` | write | Trust policy on each evidence item; lifecycle, chronology, ownership and excerpt rules (services/intentions.ts); open task resolved atomically on completed, withdrawn or superseded. **Moving to ready requires a next-action decision:** either `nextAction` (title, plus a supporting record that is linked to the intention, not low reliability, and contains the verbatim `supportExcerpt`), so the local next-step task is created in the same atomic change and deduplicated against any open one; or `noNextActionReason`, so no task is created and the reason is recorded |
 | `create_followup_task` | write | Local only; justified by a record in this run already linked as evidence; at most one open task. `purpose: next_step` (the intended action) only for active, ready or conflicted intentions. While waiting, only `purpose: advance_prerequisite` with an unresolved `conditionId`; such tasks close automatically when the intention leaves waiting |
 | `archive_followup_task` | write | Open local tasks only |
 | `flag_uncertainty` | write | `contradicts` → conflicted (history kept) or `mentions` (no change) |
+| `submit_coverage` | read | Coverage review (Phase 4.8). The model lists each item in the focus record with a verbatim excerpt, a category and how it was handled. The backend checks that a claimed handling is backed by evidence from this record (e.g. completion needs `completes`). Records nothing; issues go back to the model |
 | `verify_result` | read | Runs the runtime's postconditions |
 
 **Gateway order.** budget → allowlist → JSON → Zod schema → safety policy → (writes) cancellation and claim ownership → execute → `tool_events` row → event. Unknown tools are denied; invalid arguments return field paths. Four consecutive errors fail the record (`malformed_model_output`).
@@ -199,9 +200,11 @@ record queued (inbox / API / demo)
 
 Mutations already committed when a record fails stay committed. Retries can't duplicate them because of the dedupe guards, the reuse of identical evidence, and the one-open-task rule.
 
+**Coverage review (Phase 4.8).** Before a record is finished, the runtime asks the model to call `submit_coverage` if it hasn't, or to fix the items the backend flagged. It asks at most twice, within the existing turn, budget and cancellation limits. Coverage is recorded per record (`complete`, `incomplete` or `missing`) and never fails a record: it improves the odds that every item is handled, but semantic completeness can't be guaranteed. Turn it off with `AGENT_COVERAGE_REVIEW=false`.
+
 **Owner.** Each request names the owner, from `AGENT_OWNER_NAME`/`AGENT_OWNER_EMAIL`, or else the demo dataset's manifest. Only the owner's own words create intentions.
 
-**Limits** (per run, configurable; plus an optional cumulative `AGENT_TOTAL_BUDGET_USD` across all runs): 80 model requests, 150 tool calls, 250k tokens, $0.50 estimated cost, 4 minutes, 24 turns per record, 4k output tokens per request.
+**Limits** (per run, configurable; plus an optional cumulative `AGENT_TOTAL_BUDGET_USD` across all runs, with `AGENT_BUDGET_PRIOR_SPEND_USD` counting spend recorded in other databases): 80 model requests, 150 tool calls, 250k tokens, $0.50 estimated cost, 4 minutes, 24 turns per record, 4k output tokens per request.
 - A request is refused **before** it is sent if the estimated input plus the maximum output would exceed the token or cost budget.
 - Actual usage is recorded after each response.
 - Transient provider errors are retried twice with backoff.
