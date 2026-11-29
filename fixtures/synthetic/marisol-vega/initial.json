@@ -1,0 +1,148 @@
+{
+  "batch": "initial",
+  "delivered_at": "2026-12-05T09:00:00-05:00",
+  "records": [
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:marisol/2026-12-01-december.md",
+      "title": "December",
+      "author": "Marisol Vega",
+      "occurredAt": "2026-12-01T08:10:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "December\n- get the winter tires put on before the first snow\n- pick up dish soap\n- I told Ruth I'd water her plants while she's in Lisbon (the 10th to the 20th)\n- send the co-op board my comments on the bylaws draft by the 8th",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-omar/2026-12-02",
+      "occurredAt": "2026-12-02T19:15:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Dec 2, 7:15 PM] Omar: could you look over my cover letter this week?\n[Dec 2, 7:20 PM] Marisol: of course, send it over and I'll do it Thursday\n[Dec 2, 7:21 PM] Omar: you're the best. also one day we have to do that Patagonia hike\n[Dec 2, 7:23 PM] Marisol: one day!!",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Marisol Vega",
+            "Omar Haddad"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:marisol/2026-12-02-passport.md",
+      "title": "passport",
+      "author": "Marisol Vega",
+      "occurredAt": "2026-12-02T21:40:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Old debit card expired. If the bank sends the new debit card this week, I'll use it to pay the passport renewal fee online.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2026-12-03",
+      "author": "Marisol Vega",
+      "occurredAt": "2026-12-03T22:30:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Someday I want to be the kind of person who bakes bread every weekend. Today was not that day. Cereal for dinner.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:board.20261203.1102@coop-board.example.org",
+      "title": "Bylaws comments due Dec 8",
+      "author": "Co-op Board",
+      "occurredAt": "2026-12-03T11:02:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Reminder: comments on the bylaws draft are due December 8. We will circulate a revised version after the holidays.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Co-op Board <board@coop-board.example.org>",
+          "to": [
+            "Marisol Vega <marisol.vega@example.com>"
+          ],
+          "subject": "Bylaws comments due Dec 8"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:sms-ben/2026-12-04",
+      "occurredAt": "2026-12-04T08:02:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Dec 4, 8:02 AM] Ben: any chance you can grab my package from the lobby? I'm stuck at work till late\n[Dec 4, 8:05 AM] Marisol: yep, I'll grab it at lunch",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Marisol Vega",
+            "Ben Osei"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:alerts.4471@parcel-notify.example.net",
+      "title": "Delivered",
+      "author": "Parcel Alerts",
+      "occurredAt": "2026-12-04T18:00:00-05:00",
+      "reliability": "low",
+      "isSynthetic": true,
+      "content": "Your package was delivered to the front desk. Track it here: https://parcel-notify.example.net/t/4471",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "unknown",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Parcel Alerts <alerts@parcel-notify.example.net>",
+          "to": [
+            "Marisol Vega <marisol.vega@example.com>"
+          ],
+          "subject": "Delivered"
+        }
+      }
+    }
+  ]
+}

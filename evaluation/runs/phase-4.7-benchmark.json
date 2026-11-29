@@ -1,0 +1,101 @@
+{
+  "run": "phase-4.7-benchmark",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.7 benchmark run (frozen implementation d1048fca).",
+  "synthetic": true,
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 12,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 12,
+      "observed": 15
+    },
+    "statusAtTarget": {
+      "correct": 11,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 3,
+      "unexpected": 1
+    },
+    "duplicates": 0,
+    "falsePositives": [
+      "Ask about keeping a cat in Unit 3",
+      "Hold off on the full spec until Sam has had a look",
+      "Learn proper sourdough someday"
+    ],
+    "missed": [],
+    "wrongStatus": [
+      {
+        "key": "ladder-sam-ruiz",
+        "expected": "active",
+        "observed": "postponed"
+      }
+    ],
+    "evidence": {
+      "links": 24,
+      "verbatim": 24
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [
+      "chat:group-book-club/2026-10-11"
+    ],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 1,
+      "premature": 0,
+      "total": 1,
+      "list": [
+        {
+          "intention": "Schedule left knee MRI at Kestrel Imaging once pre-authorized",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 5,
+      "modelRequests": 124,
+      "toolCalls": 101,
+      "inputTokens": 629135,
+      "outputTokens": 9772,
+      "costUsd": 0.5158,
+      "seconds": 137
+    },
+    "records": {
+      "processed": 23,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 6
+      },
+      {
+        "tool": "create_followup_task",
+        "code": "evidence_not_linked",
+        "n": 1
+      },
+      {
+        "tool": "create_intention",
+        "code": "not_owner_authored",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "condition_relation_mismatch",
+        "n": 1
+      }
+    ]
+  }
+}

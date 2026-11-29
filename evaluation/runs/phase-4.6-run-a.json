@@ -1,0 +1,114 @@
+{
+  "run": "phase-4.6-run-a",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.6 run A. INVALID: the prompt quoted benchmark sentences verbatim.",
+  "synthetic": true,
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 11,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 11,
+      "observed": 12
+    },
+    "statusAtTarget": {
+      "correct": 7,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 2,
+      "unexpected": 0
+    },
+    "duplicates": 0,
+    "falsePositives": [
+      "Do knee PT exercises 3x/week"
+    ],
+    "missed": [
+      "host-elin-christmas"
+    ],
+    "wrongStatus": [
+      {
+        "key": "seoul-flights",
+        "expected": "superseded",
+        "observed": "active"
+      },
+      {
+        "key": "pottery-class",
+        "expected": "active",
+        "observed": "waiting"
+      },
+      {
+        "key": "bathroom-paint",
+        "expected": "active",
+        "observed": "waiting"
+      },
+      {
+        "key": "bike-tuneup",
+        "expected": "active",
+        "observed": "waiting"
+      }
+    ],
+    "evidence": {
+      "links": 23,
+      "verbatim": 23
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 1,
+      "premature": 0,
+      "total": 1,
+      "list": [
+        {
+          "intention": "Schedule left knee MRI once insurance pre-approves it",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 5,
+      "modelRequests": 127,
+      "toolCalls": 104,
+      "inputTokens": 554667,
+      "outputTokens": 8237,
+      "costUsd": 0.4531,
+      "seconds": 109
+    },
+    "records": {
+      "processed": 23,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "verify_result",
+        "code": null,
+        "n": 2
+      },
+      {
+        "tool": "create_intention",
+        "code": "invalid_input",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "condition_relation_mismatch",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 1
+      }
+    ]
+  }
+}

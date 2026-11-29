@@ -18,6 +18,8 @@ export const migrations: readonly Migration[] = [
   { version: 1, name: 'initial', sql: load('./0001_initial.sql') },
   { version: 2, name: 'lifecycle_integrity', sql: load('./0002_lifecycle_integrity.sql'), foreignKeysOff: true },
   { version: 3, name: 'ingestion_queue', sql: load('./0003_ingestion_queue.sql') },
+  { version: 4, name: 'agent_runs', sql: load('./0004_agent_runs.sql') },
+  { version: 5, name: 'task_purpose', sql: load('./0005_task_purpose.sql') },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations.length;

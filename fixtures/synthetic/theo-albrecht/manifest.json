@@ -1,0 +1,13 @@
+{
+  "dataset": "theo-albrecht",
+  "synthetic": true,
+  "owner": {
+    "name": "Theo Albrecht",
+    "email": "theo.albrecht@example.com",
+    "timezone": "America/Chicago"
+  },
+  "batches": [
+    "initial.json",
+    "batches/b01.json"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "run": "phase-4.6-run-b",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.6 run B: clean prompt, draft/origin rules.",
+  "synthetic": true,
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 12,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 12,
+      "observed": 14
+    },
+    "statusAtTarget": {
+      "correct": 9,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 1,
+      "unexpected": 0
+    },
+    "duplicates": 1,
+    "falsePositives": [
+      "Hold off on the full spec until Sam has had a look",
+      "Walk the team through the revised onboarding mockups Monday"
+    ],
+    "missed": [],
+    "wrongStatus": [
+      {
+        "key": "seoul-flights",
+        "expected": "superseded",
+        "observed": "active"
+      },
+      {
+        "key": "pottery-class",
+        "expected": "active",
+        "observed": "waiting"
+      },
+      {
+        "key": "mri-scheduling",
+        "expected": "ready",
+        "observed": "waiting"
+      }
+    ],
+    "evidence": {
+      "links": 23,
+      "verbatim": 23
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 0,
+      "premature": 0,
+      "total": 0,
+      "list": []
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 5,
+      "modelRequests": 131,
+      "toolCalls": 108,
+      "inputTokens": 628242,
+      "outputTokens": 9718,
+      "costUsd": 0.5149,
+      "seconds": 111
+    },
+    "records": {
+      "processed": 23,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "stale_state",
+        "n": 6
+      },
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 3
+      },
+      {
+        "tool": "create_intention",
+        "code": "not_owner_authored",
+        "n": 1
+      },
+      {
+        "tool": "search_evidence",
+        "code": null,
+        "n": 1
+      }
+    ]
+  }
+}

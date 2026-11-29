@@ -1,0 +1,140 @@
+{
+  "batch": "b01",
+  "delivered_at": "2026-12-10T09:00:00-05:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:card.20261204.2209@bank.example.com",
+      "title": "Your new card has arrived",
+      "author": "Bank Card Services",
+      "occurredAt": "2026-12-04T15:30:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Your new debit card ending in 2209 was delivered on 12/04/2026. Activate it before first use.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Card Services <cards@bank.example.com>",
+          "to": [
+            "Marisol Vega <marisol.vega@example.com>"
+          ],
+          "subject": "Your new card has arrived"
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:marisol/2026-12-06-weekend.md",
+      "title": "weekend",
+      "author": "Marisol Vega",
+      "occurredAt": "2026-12-06T17:20:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Tire shop is booked solid this weekend, so I'm pushing the winter tires to next Saturday. Reviewed Omar's cover letter and sent him my notes.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:sms-ben/2026-12-04-afternoon",
+      "occurredAt": "2026-12-04T12:40:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Dec 4, 12:40 PM] Marisol: got your package, it's at my place whenever you're back\n[Dec 4, 12:52 PM] Ben: lifesaver, thank you",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Marisol Vega",
+            "Ben Osei"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261207091200.6610@mail.example.com",
+      "title": "Re: Bylaws comments due Dec 8",
+      "author": "Marisol Vega",
+      "occurredAt": "2026-12-07T09:12:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi all,\n\nMy comments on the bylaws draft are below. Mostly section 4 (guest parking) and the quorum rule.\n\nMarisol",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Marisol Vega <marisol.vega@example.com>",
+          "to": [
+            "Co-op Board <board@coop-board.example.org>"
+          ],
+          "subject": "Re: Bylaws comments due Dec 8"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-ruth/2026-12-08",
+      "occurredAt": "2026-12-08T18:00:00-05:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Dec 8, 6:00 PM] Ruth: keys are in your mailbox! thank you for doing the plants\n[Dec 8, 6:04 PM] Marisol: happy to, have the best trip",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Marisol Vega",
+            "Ruth Adler"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail-draft:marisol-20261209-01",
+      "title": "plants",
+      "author": "Marisol Vega",
+      "occurredAt": "2026-12-09T20:15:00-05:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Ruth, plants are all watered and happy! The fern looks better already.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "drafts",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Marisol Vega <marisol.vega@example.com>",
+          "to": [
+            "Ruth Adler <ruth.adler@example.com>"
+          ],
+          "subject": "plants"
+        }
+      }
+    }
+  ]
+}

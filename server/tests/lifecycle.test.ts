@@ -70,6 +70,7 @@ describe('conditional intentions', () => {
 
     const hired = addRecord(db, 'Signed the contract with our new part-time assistant today.', {
       occurredAt: '2026-04-15T09:00:00Z',
+      reliability: 'high',
     });
     applyIntentionChange(db, {
       intentionId,
@@ -202,7 +203,7 @@ describe('conflicting evidence', () => {
 
   it('does not let a less reliable source overwrite when chronology cannot decide', () => {
     const intentionId = completedIntention();
-    const rumor = addRecord(db, 'Heard they never hired anyone.', { occurredAt: '2026-04-15T09:00:00Z', reliability: 'low' });
+    const rumor = addRecord(db, 'Heard they never hired anyone.', { occurredAt: '2026-04-15T09:00:00Z', reliability: 'medium' });
     expect(() =>
       applyIntentionChange(db, {
         intentionId, actor: 'agent', reason: 'r', expectedStatus: 'completed',

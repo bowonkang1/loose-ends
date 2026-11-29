@@ -1,0 +1,13 @@
+{
+  "dataset": "marisol-vega",
+  "synthetic": true,
+  "owner": {
+    "name": "Marisol Vega",
+    "email": "marisol.vega@example.com",
+    "timezone": "America/New_York"
+  },
+  "batches": [
+    "initial.json",
+    "batches/b01.json"
+  ]
+}

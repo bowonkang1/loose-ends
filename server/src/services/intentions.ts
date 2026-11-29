@@ -37,6 +37,10 @@ import { parseInput, utcTimestamp } from './validation.ts';
 
 const NOW = `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`;
 
+/** Outcomes an agent may only reach on high- or medium-reliability evidence. */
+const CONSEQUENTIAL: readonly IntentionStatus[] = ['completed', 'withdrawn', 'superseded'];
+const RELIABLE_ENOUGH: readonly SourceReliability[] = ['high', 'medium'];
+
 const evidenceInput = z.object({
   recordId: z.string().min(1),
   relation: z.enum(EVIDENCE_RELATIONS),
@@ -89,6 +93,8 @@ const changeInput = z.object({
             title: z.string().trim().min(1).max(500),
             detail: z.string().max(5000).optional(),
             actionKind: z.enum(ACTION_KINDS).default('local'),
+            purpose: z.enum(['next_step', 'advance_prerequisite']).default('next_step'),
+            conditionId: z.string().min(1).optional(),
           }),
         )
         .max(20)
@@ -308,6 +314,14 @@ export function applyIntentionChange(db: Db, raw: IntentionChangeInput): Intenti
           throw new PublicError(422, 'evidence_required', 'agent transitions must cite evidence via transition.basedOn');
         }
         assertVerdict(relationJustifies(primary.relation, t.to));
+        // Consequential, hard-to-undo outcomes need a sufficiently reliable source.
+        if (CONSEQUENTIAL.includes(t.to) && !RELIABLE_ENOUGH.includes(primary.basis.reliability as SourceReliability)) {
+          throw new PublicError(
+            422,
+            'insufficient_reliability',
+            `'${t.to}' needs evidence from a high- or medium-reliability record, not '${primary.basis.reliability}'`,
+          );
+        }
         if (t.to === 'conflicted') {
           const other = db
             .prepare(
@@ -352,13 +366,39 @@ export function applyIntentionChange(db: Db, raw: IntentionChangeInput): Intenti
     }
 
     const taskIds: string[] = [];
+    const statusNow = (db.prepare('SELECT status FROM intentions WHERE id = ?').get(intention.id) as { status: IntentionStatus }).status;
     for (const task of input.tasks.create) {
+      if (task.purpose === 'advance_prerequisite') {
+        const condition = task.conditionId
+          ? (db.prepare('SELECT status FROM intention_conditions WHERE id = ? AND intention_id = ?').get(task.conditionId, intention.id) as
+              | { status: string }
+              | undefined)
+          : undefined;
+        if (!condition) throw new PublicError(422, 'condition_not_owned', 'advance_prerequisite tasks need a condition of this intention');
+        if (condition.status !== 'unknown' && condition.status !== 'unmet') {
+          throw new PublicError(422, 'prerequisite_resolved', `condition ${task.conditionId} is already ${condition.status}`);
+        }
+      } else if (task.conditionId) {
+        throw new PublicError(422, 'invalid_input', 'only advance_prerequisite tasks reference a condition');
+      } else if (input.actor === 'agent' && statusNow === 'waiting') {
+        // The intended action can't be taken yet; only work on the prerequisite is allowed.
+        throw new PublicError(422, 'prerequisite_not_met', 'a next-step task is premature while the intention is waiting');
+      }
       const id = newId('task');
       // Creating a task is a local action; non-local tasks are stored as proposals only.
       db.prepare(
-        `INSERT INTO tasks (id, intention_id, title, detail, status, action_kind, requires_approval)
-         VALUES (?, ?, ?, ?, 'proposed', ?, ?)`,
-      ).run(id, intention.id, task.title, task.detail ?? null, task.actionKind, task.actionKind === 'local' ? 0 : 1);
+        `INSERT INTO tasks (id, intention_id, title, detail, status, action_kind, requires_approval, purpose, condition_id)
+         VALUES (?, ?, ?, ?, 'proposed', ?, ?, ?, ?)`,
+      ).run(
+        id,
+        intention.id,
+        task.title,
+        task.detail ?? null,
+        task.actionKind,
+        task.actionKind === 'local' ? 0 : 1,
+        task.purpose,
+        task.conditionId ?? null,
+      );
       taskIds.push(id);
     }
     for (const change of input.tasks.update) {

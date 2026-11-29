@@ -1,0 +1,99 @@
+{
+  "run": "phase-4.5-baseline",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.5 baseline: original Phase 4 prompt, reasoning_effort none.",
+  "synthetic": true,
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 4,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 4,
+      "observed": 4
+    },
+    "statusAtTarget": {
+      "correct": 4,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 1,
+      "unexpected": 0
+    },
+    "duplicates": 0,
+    "falsePositives": [],
+    "missed": [
+      "car-registration",
+      "seoul-flights",
+      "pottery-class",
+      "cat-adoption",
+      "bathroom-paint",
+      "juniper-invoice",
+      "fernwood-invoice",
+      "ladder-sam-ruiz"
+    ],
+    "wrongStatus": [],
+    "evidence": {
+      "links": 6,
+      "verbatim": 6
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 0,
+      "premature": 1,
+      "total": 2,
+      "list": [
+        {
+          "intention": "Schedule left knee MRI at Kestrel Imaging once insurance authorizes it",
+          "purpose": "(pre-v5)",
+          "status": "proposed",
+          "statusAtCreation": "waiting"
+        },
+        {
+          "intention": "Send revised onboarding mockups with shorter signup",
+          "purpose": "(pre-v5)",
+          "status": "proposed",
+          "statusAtCreation": "active"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 5,
+      "modelRequests": 99,
+      "toolCalls": 76,
+      "inputTokens": 335536,
+      "outputTokens": 5479,
+      "costUsd": 0.2763,
+      "seconds": 85
+    },
+    "records": {
+      "processed": 23,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 2
+      },
+      {
+        "tool": "create_followup_task",
+        "code": "evidence_not_linked",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "stale_state",
+        "n": 1
+      }
+    ]
+  }
+}

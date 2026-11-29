@@ -204,3 +204,29 @@ export function releaseClaim(db: Db, opts: Clock & { claimId: string }): { relea
     }))
     .immediate();
 }
+
+/** Does `claimId` still hold `recordId` with an unexpired lease? Checked before every agent write. */
+export function holdsClaim(db: Db, opts: Clock & { claimId: string; recordId: string }): boolean {
+  return Boolean(
+    db
+      .prepare(
+        `SELECT 1 FROM record_queue
+         WHERE claim_id = ? AND record_id = ? AND status = 'processing' AND lease_expires_at > ?`,
+      )
+      .get(opts.claimId, opts.recordId, iso(nowMs(opts))),
+  );
+}
+
+/** Extend the lease of everything a claim still holds, if the lease has not already expired. */
+export function renewClaim(db: Db, opts: Clock & { claimId: string; leaseMs?: number }): { renewed: number; leaseExpiresAt: string } {
+  const now = nowMs(opts);
+  const leaseMs = Math.min(Math.max(1_000, opts.leaseMs ?? QUEUE_LIMITS.defaultLeaseMs), QUEUE_LIMITS.maxLeaseMs);
+  const leaseExpiresAt = iso(now + leaseMs);
+  const renewed = db
+    .prepare(
+      `UPDATE record_queue SET lease_expires_at = ?, updated_at = ?
+       WHERE claim_id = ? AND status = 'processing' AND lease_expires_at > ?`,
+    )
+    .run(leaseExpiresAt, iso(now), opts.claimId, iso(now)).changes;
+  return { renewed, leaseExpiresAt };
+}

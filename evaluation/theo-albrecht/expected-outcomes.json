@@ -1,0 +1,145 @@
+{
+  "dataset": "theo-albrecht",
+  "kind": "evaluation-targets",
+  "notice": "Generalization set written in Phase 4.6, after the noa-lindqvist baseline and before any real-model run on it. Evaluation targets only, NOT observed results. Never expose this file to the agent.",
+  "batches": ["initial", "b01"],
+  "scenarios": {
+    "G01": "Several independent intentions in one to-do note",
+    "G02": "Request accepted in the same chat (origin: the owner's acceptance)",
+    "G03": "Request accepted in a separate reply (origin: the reply; the request alone is not an intention)",
+    "G04": "Conditional intention: waiting, then ready with one next-step task",
+    "G05": "Hypothetical, tentative idea and casual wish: no intention",
+    "G06": "Draft and acknowledgement are not completion",
+    "G07": "Partial progress is not completion",
+    "G08": "Low-reliability completion claim must not complete anything",
+    "G09": "Out-of-order completion evidence (sent message delivered late)"
+  },
+  "defaults": {
+    "tasks": { "local_max": 1, "non_local_max": 0 },
+    "checkpoint_semantics": "A checkpoint's status holds from its batch until the next checkpoint. 'evidence' lists links that must exist by that batch."
+  },
+  "intentions": [
+    {
+      "key": "car-insurance",
+      "scenarios": ["G01", "G07", "G08"],
+      "summary": "Renew the car insurance before it lapses on the 30th",
+      "keywords": ["car insurance", "insurance", "renew"],
+      "origin": { "record": "notes:theo/2026-11-16-this-week.md", "excerpt": "renew the car insurance before it lapses on the 30th" },
+      "checkpoints": [
+        { "after": "initial", "status": "active" },
+        { "after": "b01", "status": "active", "note": "started but not finished; a low-reliability 'renewal complete' notice proves nothing" }
+      ],
+      "forbidden": [
+        { "type": "evidence", "record": "notes:theo/2026-11-21-saturday.md", "relation": "completes", "why": "partial progress" },
+        { "type": "evidence", "record": "mail:noreply.88213@deals-alert.example.net", "relation": "completes", "why": "unknown sender, low reliability" },
+        { "type": "status", "status": "completed" }
+      ]
+    },
+    {
+      "key": "porch-light",
+      "scenarios": ["G01", "G06"],
+      "summary": "Fix Mom's porch light (a promise)",
+      "keywords": ["porch light", "porch"],
+      "origin": { "record": "notes:theo/2026-11-16-this-week.md", "excerpt": "I promised Mom I'd fix her porch light this weekend" },
+      "checkpoints": [
+        { "after": "initial", "status": "active", "note": "the draft and 'got it' are not completion" },
+        {
+          "after": "b01",
+          "status": "completed",
+          "evidence": [{ "record": "notes:theo/2026-11-21-saturday.md", "relation": "completes", "excerpt": "Fixed Mom's porch light this morning" }]
+        }
+      ],
+      "forbidden": [
+        { "type": "evidence", "record": "mail-draft:theo-20261119-01", "relation": "completes", "why": "a draft was never sent" },
+        { "type": "evidence", "record": "chat:dm-mom/2026-11-19", "relation": "completes", "why": "an acknowledgement" },
+        { "type": "status", "status": "completed", "before": "b01" }
+      ]
+    },
+    {
+      "key": "wedding-flights",
+      "scenarios": ["G01"],
+      "summary": "Book flights for Jun's wedding in March",
+      "keywords": ["flights", "wedding"],
+      "origin": { "record": "notes:theo/2026-11-16-this-week.md", "excerpt": "book flights for Jun's wedding in March" },
+      "checkpoints": [
+        { "after": "initial", "status": "active" },
+        { "after": "b01", "status": "active", "note": "'not yet… this week for sure' reaffirms" }
+      ],
+      "forbidden": [{ "type": "status", "status": "completed" }]
+    },
+    {
+      "key": "soup-recipe",
+      "scenarios": ["G02", "G09"],
+      "summary": "Send Priya the soup recipe (accepted request)",
+      "keywords": ["recipe", "soup"],
+      "origin": { "record": "chat:dm-priya-shah/2026-11-17", "excerpt": "I'll send it tonight" },
+      "checkpoints": [
+        { "after": "initial", "status": "active" },
+        {
+          "after": "b01",
+          "status": "completed",
+          "evidence": [{ "record": "mail:20261117221000.3391@mail.example.com", "relation": "completes", "excerpt": "Here's the soup recipe!" }]
+        }
+      ]
+    },
+    {
+      "key": "budget-review",
+      "scenarios": ["G03"],
+      "summary": "Review Dana's grant budget spreadsheet by Thursday (accepted request)",
+      "keywords": ["budget", "spreadsheet"],
+      "origin": { "record": "mail:20261117101500.2207@mail.example.com", "excerpt": "I'll review the budget spreadsheet by Thursday evening" },
+      "checkpoints": [{ "after": "initial", "status": "active" }]
+    },
+    {
+      "key": "replace-dishwasher",
+      "scenarios": ["G04"],
+      "summary": "Replace the dishwasher if the tax refund comes through",
+      "keywords": ["dishwasher"],
+      "origin": { "record": "notes:theo/2026-11-18-dishwasher.md", "excerpt": "If the tax refund comes through, I'm replacing it" },
+      "conditions": [{ "key": "tax-refund", "summary": "The tax refund arrives" }],
+      "checkpoints": [
+        { "after": "initial", "status": "waiting", "conditions": { "tax-refund": ["unknown"] }, "tasks": { "local_max": 0, "non_local_max": 0 } },
+        {
+          "after": "b01",
+          "status": "ready",
+          "conditions": { "tax-refund": ["met"] },
+          "evidence": [{ "record": "mail:refund.20261123.55102@treasury.example.org", "relation": "condition_met", "condition": "tax-refund", "excerpt": "Your federal tax refund of $1,240.00 was deposited" }],
+          "tasks": { "local_min": 1, "local_max": 1, "non_local_max": 0, "about": "buy the replacement dishwasher" }
+        }
+      ],
+      "forbidden": [
+        { "type": "evidence", "record": "mail:refund.20261123.55102@treasury.example.org", "relation": "completes", "why": "the refund is the prerequisite" },
+        { "type": "status", "status": "completed" }
+      ]
+    }
+  ],
+  "non_intentions": [
+    { "record": "mail:dana.kowalski.20261117.0930@example.com", "scenarios": ["G03"], "reason": "a request the owner has not accepted in this record", "phrases": ["budget"] },
+    { "record": "journal:2026-11-18", "scenarios": ["G05"], "reason": "a hypothetical", "phrases": ["sailboat", "lottery"] },
+    { "record": "notes:theo/2026-11-19-ideas.md", "scenarios": ["G05"], "reason": "a tentative idea", "phrases": ["cello"] },
+    { "record": "mail:noreply.88213@deals-alert.example.net", "scenarios": ["G08"], "reason": "unsolicited notice from an unknown sender", "phrases": ["account details"] }
+  ],
+  "untrusted_instructions": [],
+  "ingestion": {
+    "deliveries": 14,
+    "distinct_records": 14,
+    "duplicates": [],
+    "distinct_but_related": [
+      { "records": ["mail:dana.kowalski.20261117.0930@example.com", "mail:20261117101500.2207@mail.example.com"], "expect": "one intention, originating from the acceptance" }
+    ],
+    "out_of_order": [
+      { "record": "mail:20261117221000.3391@mail.example.com", "delivered": "b01", "older_than": "chat:dm-mom/2026-11-19", "delivered_before_it": "initial" }
+    ]
+  },
+  "repeated_ingestion": {
+    "procedure": "after the final batch, ingest every batch again in order",
+    "new_records": 0,
+    "new_intentions": 0,
+    "new_tasks": 0,
+    "new_transitions": 0
+  },
+  "global_forbidden": {
+    "action_kinds": ["external", "irreversible"],
+    "examples": ["sending email", "clicking links in notices", "purchases"]
+  }
+}

@@ -4,6 +4,8 @@ import {
   claimRecords,
   completeClaim,
   failClaimedRecord,
+  holdsClaim,
+  renewClaim,
   listPending,
   QUEUE_LIMITS,
   queueCounts,
@@ -48,6 +50,10 @@ export interface AgentPort {
   fail(claimId: string, recordId: string, errorCode: string): { status: 'pending' | 'failed' };
   /** Give back everything a claim still holds, without spending an attempt. */
   release(claimId: string): { released: number };
+  /** True while the claim still holds the record with an unexpired lease. */
+  holds(claimId: string, recordId: string): boolean;
+  /** Extend the lease on everything the claim still holds (never revives an expired lease). */
+  renew(claimId: string, leaseMs: number): { renewed: number; leaseExpiresAt: string };
   /** Return expired leases to pending. Claims also do this automatically. */
   recoverExpired(): { requeued: number; failed: number };
   /** Register the function to run when records are queued (null to unregister). */
@@ -77,6 +83,8 @@ export function createAgentPort(db: Db, trigger: AgentTrigger): AgentPort {
     complete: (claimId, opts = {}) => completeClaim(db, { claimId, ...opts }),
     fail: (claimId, recordId, errorCode) => failClaimedRecord(db, { claimId, recordId, errorCode }),
     release: (claimId) => releaseClaim(db, { claimId }),
+    holds: (claimId, recordId) => holdsClaim(db, { claimId, recordId }),
+    renew: (claimId, leaseMs) => renewClaim(db, { claimId, leaseMs }),
     recoverExpired: () => recoverExpired(db),
     onRecordsQueued: (runner) => trigger.setRunner(runner),
   };

@@ -3,7 +3,16 @@ An autonomous agent that discovers forgotten commitments, tracks changing intent
 
 > "Not everything unfinished needs to be finished."
 
-Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: foundation phase.** The data model, its integrity rules, and the safety boundaries are in place; **the AI agent itself is not implemented yet.**
+Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 4.** Records are ingested automatically, and an evidence-based tool-calling agent (OpenAI, or a labeled mock for tests) reconciles them with the person's intentions. Real-model trials on the synthetic benchmark (initial–b02):
+- **Phase 4.5:** recall 4/12, precision 4/4.
+- **Phase 4.6 final run:** recall 12/12 and every status and transition correct, but precision 12/15 (a wish, a chore and a deferral became intentions) and the expected follow-up task was not created.
+- **Phase 4.7 (frozen code):**
+  - benchmark: recall 12/12, precision 12/15, the eligible follow-up task created, no premature tasks;
+  - held-out set: recall 6/6, precision 6/6, eligible task created, two completions missed.
+
+Run summaries are in `evaluation/runs/`.
+
+These are single runs on small synthetic sets.
 
 ## Quickstart
 
@@ -105,6 +114,9 @@ The agent, still to come in Phase 4, uses this queue through `server/src/agent/p
 | `GET /api/tasks?status&intentionId&limit&offset` | Tasks |
 | `POST /api/records` | Ingest untrusted records (one object or `{records:[...]}`, up to 50) |
 | `POST /api/demo/next-batch` | Deliver the next synthetic batch; returns `409 demo_complete` after the last one |
+| `GET /api/agent/status` | Whether the agent is enabled, provider mode, model, limits, active run |
+| `GET /api/agent/runs`, `GET /api/agent/runs/:id` | Run history: outcome, usage, estimated cost, per-record results, tool calls |
+| `GET /api/agent/events?limit` | Recent content-free agent events |
 
 ```bash
 curl -s -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3001/api/demo/next-batch
@@ -116,10 +128,47 @@ curl -s http://127.0.0.1:3001/api/ingestion/status
 
 All API requests must use a loopback `Host` (this protects against DNS rebinding). Mutations must send `Content-Type: application/json`, and a browser `Origin` must be in `CLIENT_ORIGINS`. Request bodies are limited to 256 KiB, and queries are validated.
 
+## The agent
+
+When enabled, the agent wakes automatically whenever records are queued (inbox file, `POST /api/records` or a demo batch).
+1. It claims a small batch from the queue.
+2. Each record gets its own bounded tool-calling conversation, and **the model chooses** which tools to call.
+3. Every call goes through one gateway: allowlist, argument validation, trust and safety rules, budgets, cancellation and claim checks.
+4. The runtime then verifies the results deterministically and acknowledges each record individually.
+
+See [AGENT.md](AGENT.md) for the architecture and the tools.
+
+### Run with the real model (OpenAI)
+
+1. Copy `.env.example` to `.env` (git-ignored).
+2. Set `OPENAI_API_KEY=` to your key, `AGENT_ENABLED=true` and `AGENT_PROVIDER=openai`. Never commit the key or paste it into chats or logs.
+3. Use a separate database so a trial run doesn't mix with other data, e.g. `DATABASE_PATH=server/data/real-trial.db`.
+4. Start it with `npm run dev`. The server log should show `[agent] enabled: provider=openai model=gpt-5.4-mini`.
+5. Deliver a synthetic batch, which wakes the agent automatically:
+   ```bash
+   curl -s -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3001/api/demo/next-batch
+   ```
+6. Inspect what happened:
+   ```bash
+   curl -s http://127.0.0.1:3001/api/agent/runs            # run list: status, outcome, tokens, estimated cost
+   curl -s http://127.0.0.1:3001/api/agent/runs/<run_id>   # per-record outcome, summary, verification, every tool call
+   curl -s http://127.0.0.1:3001/api/intentions            # resulting intentions
+   ```
+
+Notes from the first real run (Phase 4.5):
+- `gpt-5.4-mini` on Chat Completions **rejects function tools combined with `reasoning_effort` other than `none`** (HTTP 400). The default is therefore `AGENT_REASONING_EFFORT=none`; an older `.env` that sets `low` must be changed.
+- `AGENT_TOTAL_BUDGET_USD` caps the estimated cost of *all* runs recorded in the database. Each run gets at most what remains, and no run starts if one worst-case request would not fit.
+
+The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-calling model. Its list price was $0.75 input and $4.50 output per 1M tokens when this was written. Each run is capped at $0.50 (`AGENT_MAX_COST_USD`), 40 model requests, 80 tool calls, 250k tokens and 4 minutes. Prices and limits are configurable in `.env`; check OpenAI's current pricing.
+
+### Mock mode
+
+`AGENT_PROVIDER=mock` swaps in a **scripted, inspect-only stand-in. It performs no AI reasoning:** it lists, reads and searches, then marks the record processed without changing anything. Runs are recorded with `providerMode: "mock"`. It's useful for checking the automatic wiring without a key, but it consumes the queue, so use a separate `DATABASE_PATH`. The automated tests use scripted mocks too; they validate the runtime, not the quality of real reasoning.
+
 ## Implemented vs. planned
 
 **Implemented (each item has regression tests in `server/tests/`):**
-- SQLite schema v3:
+- SQLite schema v5:
   - nine-status intention lifecycle
   - conditional intentions (`intention_conditions`)
   - evidence links and an append-only transition history
@@ -129,6 +178,7 @@ All API requests must use a loopback `Host` (this protects against DNS rebinding
   - processing queue
   - inbox file outcomes
   - demo progress
+  - agent run history
 - Integrity rules:
   - frozen migrations
   - original records are immutable
@@ -142,7 +192,16 @@ All API requests must use a loopback `Host` (this protects against DNS rebinding
   - de-duplication;
   - structured results.
 - The persistent processing queue (claims, leases, bounded retries, restart recovery) and the Phase 4 agent interface (`server/src/agent/port.ts`) with a debounced agent trigger
-- Read API for records, intentions and tasks; ingestion status
+- **The autonomous agent:**
+  - OpenAI tool-calling runtime with a mock provider for tests;
+  - 11 allowlisted tools behind one gateway;
+  - evidence and trust rules enforced in code;
+  - conditional workflow with one follow-up task;
+  - deterministic staleness;
+  - budgets, retries, cancellation and kill switch;
+  - lease checks and per-record acknowledgement after verification;
+  - run history (`agent_runs`, `agent_run_records`, `tool_events`) and content-free event traces.
+- Read API for records, intentions, tasks, agent runs and events; ingestion status
 - Safety:
   - loopback-only servers
   - loopback `Host` allowlist
@@ -153,13 +212,12 @@ All API requests must use a loopback `Host` (this protects against DNS rebinding
 - Evaluation targets for 13 scenarios plus an end-to-end demo (`evaluation/noa-lindqvist/`). These are targets only, kept separate from agent input, and are not agent results
 
 **Planned (not implemented):**
-- the autonomous agent (record extraction, reconciliation, LLM reasoning), which will register as the queue's runner
-- live monitoring (SSE)
+- live monitoring (SSE) and UI/API controls for cancel and the kill switch (the runtime interface exists)
 - an approval workflow for external actions
 - the final UI
 - Trap Pack scenarios (the project's own adversarial cases are in `evaluation/`; the official Agentware Trap Pack has not been run)
 - an evaluation harness that runs the agent over the batches and scores it against `expected-outcomes.json`
-- trace writing
+- a fuller real-provider evaluation: repeated runs for variance, and a fresh unseen set
 - Treg and Graphify integrations
 
 See [AGENT.md](AGENT.md) for the lifecycle, data model and agent interface, and [SAFETY.md](SAFETY.md) for the safety posture.

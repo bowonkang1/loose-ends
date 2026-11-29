@@ -34,9 +34,35 @@ export const envSchema = z
       .pipe(z.array(z.url()).min(1)),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 
-    // Agent reasoning (not used yet). Optional so the foundation runs without credentials.
+    // Agent. Disabled by default; the real provider needs OPENAI_API_KEY. Never logged.
+    AGENT_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+    AGENT_PROVIDER: z.enum(['openai', 'mock']).default('openai'),
     OPENAI_API_KEY: optionalString,
-    OPENAI_MODEL: optionalString,
+    OPENAI_MODEL: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).default('gpt-5.4-mini')),
+    // gpt-5.4-mini rejects function tools with reasoning_effort other than 'none' on Chat Completions.
+    AGENT_REASONING_EFFORT: z.enum(['none', 'minimal', 'low', 'medium', 'high', 'default']).default('none'),
+    AGENT_BATCH_SIZE: z.coerce.number().int().min(1).max(25).default(5),
+    // A record listing several plans needs a search and a create per plan.
+    AGENT_MAX_TURNS_PER_RECORD: z.coerce.number().int().min(1).max(60).default(24),
+    AGENT_MAX_MODEL_REQUESTS: z.coerce.number().int().min(1).max(500).default(80),
+    AGENT_MAX_TOOL_CALLS: z.coerce.number().int().min(1).max(1000).default(150),
+    // Whose intentions are tracked. Unset: taken from the demo dataset's manifest.
+    AGENT_OWNER_NAME: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).max(200).optional()),
+    AGENT_OWNER_EMAIL: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(3).max(320).optional()),
+    AGENT_MAX_RUNTIME_MS: z.coerce.number().int().min(1_000).max(25 * 60_000).default(4 * 60_000),
+    AGENT_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(10 * 60_000).default(60_000),
+    AGENT_MAX_TOKENS: z.coerce.number().int().min(1_000).max(5_000_000).default(250_000),
+    AGENT_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(256).max(64_000).default(4_000),
+    AGENT_MAX_COST_USD: z.coerce.number().min(0).max(100).default(0.5),
+    // Optional cap on the estimated cost of ALL runs recorded in the database (unset: no cumulative cap).
+    AGENT_TOTAL_BUDGET_USD: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().min(0).max(1000).optional()),
+    // USD per million tokens. Defaults are gpt-5.4-mini list prices; check OpenAI's pricing page.
+    AGENT_PRICE_INPUT_PER_MTOK: z.coerce.number().min(0).default(0.75),
+    AGENT_PRICE_OUTPUT_PER_MTOK: z.coerce.number().min(0).default(4.5),
+    AGENT_STALE_AFTER_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
+    // Fixed "now" for staleness (ISO-8601); unset means the real clock.
+    AGENT_REVIEW_TIME: z.preprocess((v) => (v === '' ? undefined : v), z.iso.datetime({ offset: true }).optional()),
+    AGENT_TRACE_FILES: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
 
     // Planned sponsor integrations (not used yet).
     TREG_API_KEY: optionalString,

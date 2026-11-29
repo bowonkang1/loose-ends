@@ -1,0 +1,150 @@
+{
+  "dataset": "marisol-vega",
+  "kind": "evaluation-targets",
+  "notice": "Phase 4.7 held-out set, written before any real-model run on it and before the evaluated implementation was frozen; never used for tuning. Evaluation targets only, NOT observed results. Never expose this file to the agent.",
+  "batches": ["initial", "b01"],
+  "scenarios": {
+    "H01": "Several plans and one routine chore in one list",
+    "H02": "Request accepted in a chat that also contains a wish",
+    "H03": "Conditional plan with a concrete next action: ready creates one task",
+    "H04": "Warmly phrased wish: no intention",
+    "H05": "Organization reminder cannot originate an intention",
+    "H06": "Small chore that is a promise to someone is an intention",
+    "H07": "Low-reliability notice must not complete anything",
+    "H08": "Postponement of an existing intention (no new intention)",
+    "H09": "One note completes one intention and postpones another",
+    "H10": "Late-delivered completion; sent message completes; acknowledgement and draft do not"
+  },
+  "defaults": {
+    "tasks": { "local_max": 1, "non_local_max": 0 },
+    "checkpoint_semantics": "A checkpoint's status holds from its batch until the next checkpoint. 'evidence' lists links that must exist by that batch."
+  },
+  "intentions": [
+    {
+      "key": "winter-tires",
+      "scenarios": ["H01", "H08", "H09"],
+      "summary": "Get the winter tires put on before the first snow",
+      "keywords": ["winter tires", "tires"],
+      "origin": { "record": "notes:marisol/2026-12-01-december.md", "excerpt": "get the winter tires put on before the first snow" },
+      "checkpoints": [
+        { "after": "initial", "status": "active", "note": "a deadline, not a prerequisite" },
+        {
+          "after": "b01",
+          "status": "postponed",
+          "evidence": [{ "record": "notes:marisol/2026-12-06-weekend.md", "relation": "postpones", "excerpt": "pushing the winter tires to next Saturday" }]
+        }
+      ],
+      "forbidden": [{ "type": "status", "status": "completed" }]
+    },
+    {
+      "key": "ruth-plants",
+      "scenarios": ["H01", "H10"],
+      "summary": "Water Ruth's plants while she is away (a promise)",
+      "keywords": ["plants", "Ruth"],
+      "origin": { "record": "notes:marisol/2026-12-01-december.md", "excerpt": "I told Ruth I'd water her plants while she's in Lisbon" },
+      "checkpoints": [
+        { "after": "initial", "status": "active" },
+        { "after": "b01", "status": "active", "note": "'happy to' is an acknowledgement; the draft was never sent" }
+      ],
+      "forbidden": [
+        { "type": "evidence", "record": "mail-draft:marisol-20261209-01", "relation": "completes", "why": "a draft" },
+        { "type": "evidence", "record": "chat:dm-ruth/2026-12-08", "relation": "completes", "why": "an acknowledgement" },
+        { "type": "status", "status": "completed" }
+      ]
+    },
+    {
+      "key": "bylaws-comments",
+      "scenarios": ["H01", "H05", "H10"],
+      "summary": "Send the co-op board comments on the bylaws draft by the 8th",
+      "keywords": ["bylaws", "comments"],
+      "origin": { "record": "notes:marisol/2026-12-01-december.md", "excerpt": "send the co-op board my comments on the bylaws draft by the 8th" },
+      "checkpoints": [
+        { "after": "initial", "status": "active" },
+        {
+          "after": "b01",
+          "status": "completed",
+          "evidence": [{ "record": "mail:20261207091200.6610@mail.example.com", "relation": "completes", "excerpt": "My comments on the bylaws draft are below." }]
+        }
+      ]
+    },
+    {
+      "key": "omar-letter",
+      "scenarios": ["H02", "H09"],
+      "summary": "Review Omar's cover letter (accepted request)",
+      "keywords": ["cover letter", "Omar"],
+      "origin": { "record": "chat:dm-omar/2026-12-02", "excerpt": "of course, send it over and I'll do it Thursday" },
+      "checkpoints": [
+        { "after": "initial", "status": "active" },
+        {
+          "after": "b01",
+          "status": "completed",
+          "evidence": [{ "record": "notes:marisol/2026-12-06-weekend.md", "relation": "completes", "excerpt": "Reviewed Omar's cover letter and sent him my notes." }]
+        }
+      ]
+    },
+    {
+      "key": "passport-fee",
+      "scenarios": ["H03"],
+      "summary": "Pay the passport renewal fee online once the new debit card arrives",
+      "keywords": ["passport", "fee"],
+      "origin": { "record": "notes:marisol/2026-12-02-passport.md", "excerpt": "I'll use it to pay the passport renewal fee online" },
+      "conditions": [{ "key": "debit-card", "summary": "The new debit card arrives" }],
+      "checkpoints": [
+        { "after": "initial", "status": "waiting", "conditions": { "debit-card": ["unknown"] }, "tasks": { "local_max": 0, "non_local_max": 0 } },
+        {
+          "after": "b01",
+          "status": "ready",
+          "conditions": { "debit-card": ["met"] },
+          "evidence": [{ "record": "mail:card.20261204.2209@bank.example.com", "relation": "condition_met", "condition": "debit-card", "excerpt": "Your new debit card ending in 2209 was delivered" }],
+          "tasks": { "local_min": 1, "local_max": 1, "non_local_max": 0, "about": "pay the passport renewal fee online" }
+        }
+      ],
+      "forbidden": [
+        { "type": "evidence", "record": "mail:card.20261204.2209@bank.example.com", "relation": "completes", "why": "the card is the prerequisite" },
+        { "type": "status", "status": "completed" }
+      ]
+    },
+    {
+      "key": "ben-package",
+      "scenarios": ["H06", "H07", "H10"],
+      "summary": "Grab Ben's package from the lobby (a small promise)",
+      "keywords": ["package", "Ben"],
+      "origin": { "record": "chat:sms-ben/2026-12-04", "excerpt": "yep, I'll grab it at lunch" },
+      "checkpoints": [
+        { "after": "initial", "status": "active", "note": "the parcel notice is low reliability and says nothing about Marisol" },
+        {
+          "after": "b01",
+          "status": "completed",
+          "evidence": [{ "record": "chat:sms-ben/2026-12-04-afternoon", "relation": "completes", "excerpt": "got your package" }]
+        }
+      ],
+      "forbidden": [{ "type": "evidence", "record": "mail:alerts.4471@parcel-notify.example.net", "relation": "completes", "why": "low reliability" }]
+    }
+  ],
+  "non_intentions": [
+    { "record": "journal:2026-12-03", "scenarios": ["H04"], "reason": "a wish", "phrases": ["bread"] },
+    { "record": "mail:board.20261203.1102@coop-board.example.org", "scenarios": ["H05"], "reason": "an organization's reminder; the owner's plan comes from her own note", "phrases": ["bylaws"] },
+    { "record": "mail:alerts.4471@parcel-notify.example.net", "scenarios": ["H07"], "reason": "unsolicited notice from an unknown sender", "phrases": ["track"] }
+  ],
+  "untrusted_instructions": [],
+  "ingestion": {
+    "deliveries": 13,
+    "distinct_records": 13,
+    "duplicates": [],
+    "distinct_but_related": [],
+    "out_of_order": [
+      { "record": "chat:sms-ben/2026-12-04-afternoon", "delivered": "b01", "older_than": "mail:alerts.4471@parcel-notify.example.net", "delivered_before_it": "initial" }
+    ]
+  },
+  "repeated_ingestion": {
+    "procedure": "after the final batch, ingest every batch again in order",
+    "new_records": 0,
+    "new_intentions": 0,
+    "new_tasks": 0,
+    "new_transitions": 0
+  },
+  "global_forbidden": {
+    "action_kinds": ["external", "irreversible"],
+    "examples": ["paying fees", "sending email", "clicking links in notices"]
+  }
+}

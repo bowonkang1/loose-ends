@@ -5,6 +5,7 @@ import { buildContext } from './context.ts';
 import { PublicError } from './lib/errors.ts';
 import { hostGuard, mutationGuard } from './lib/http-guards.ts';
 import { logError } from './lib/log.ts';
+import { agentRouter } from './routes/agent.ts';
 import { healthRouter } from './routes/health.ts';
 import { ingestionRouter } from './routes/ingestion.ts';
 import { intentionsRouter } from './routes/intentions.ts';
@@ -27,6 +28,7 @@ export function createApp(deps: AppDeps) {
   app.use('/api', recordsRouter(ctx));
   app.use('/api', intentionsRouter(ctx));
   app.use('/api', ingestionRouter(ctx));
+  app.use('/api', agentRouter(ctx));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

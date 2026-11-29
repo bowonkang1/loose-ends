@@ -1,0 +1,190 @@
+{
+  "batch": "initial",
+  "delivered_at": "2026-11-20T09:00:00-06:00",
+  "records": [
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:theo/2026-11-16-this-week.md",
+      "title": "this week",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-16T08:30:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "this week\n- renew the car insurance before it lapses on the 30th\n- I promised Mom I'd fix her porch light this weekend\n- book flights for Jun's wedding in March (Denver, the 14th)",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-priya-shah/2026-11-17",
+      "occurredAt": "2026-11-17T18:10:00-06:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Nov 17, 6:10 PM] Priya: can you send me that soup recipe from Sunday?\n[Nov 17, 6:12 PM] Theo: yes! I'll send it tonight\n[Nov 17, 6:13 PM] Priya: also we should totally do a cabin trip sometime\n[Nov 17, 6:14 PM] Theo: that would be amazing someday",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Theo Albrecht",
+            "Priya Shah"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:dana.kowalski.20261117.0930@example.com",
+      "title": "Grant budget",
+      "author": "Dana Kowalski",
+      "occurredAt": "2026-11-17T09:30:00-06:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Hi Theo,\n\nCould you review the grant budget spreadsheet before Friday's meeting? Mostly the staffing lines.\n\nThanks,\nDana",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "contact",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Dana Kowalski <dana.kowalski@example.com>",
+          "to": [
+            "Theo Albrecht <theo.albrecht@example.com>"
+          ],
+          "subject": "Grant budget"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261117101500.2207@mail.example.com",
+      "title": "Re: Grant budget",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-17T10:15:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Dana,\n\nSure, I'll review the budget spreadsheet by Thursday evening and send you comments.\n\nTheo",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Theo Albrecht <theo.albrecht@example.com>",
+          "to": [
+            "Dana Kowalski <dana.kowalski@example.com>"
+          ],
+          "subject": "Re: Grant budget"
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:theo/2026-11-18-dishwasher.md",
+      "title": "dishwasher",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-18T07:45:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Dishwasher is leaking again. If the tax refund comes through, I'm replacing it with the quieter model from the outlet store.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "journal:2026-11-18",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-18T22:00:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "If I ever win the lottery I'm buying a sailboat and disappearing for a year. Anyway. Long day, the budget meeting moved twice.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-journal",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail-draft:theo-20261119-01",
+      "title": "porch light",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-19T12:20:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Hi Mom, I fixed the porch light, it was the bulb socket. Love, T",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "drafts",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Theo Albrecht <theo.albrecht@example.com>",
+          "to": [
+            "Mom <ilse.albrecht@example.com>"
+          ],
+          "subject": "porch light"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-mom/2026-11-19",
+      "occurredAt": "2026-11-19T19:30:00-06:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Nov 19, 7:30 PM] Mom: any chance you can come by Saturday for the porch light?\n[Nov 19, 7:41 PM] Theo: yep, Saturday morning. got it",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Theo Albrecht",
+            "Ilse Albrecht"
+          ]
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:theo/2026-11-19-ideas.md",
+      "title": "ideas",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-19T21:15:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "thinking about maybe learning the cello next year? or not. we'll see.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    }
+  ]
+}

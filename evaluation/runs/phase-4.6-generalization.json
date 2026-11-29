@@ -1,0 +1,80 @@
+{
+  "run": "phase-4.6-generalization",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.6 generalization set (written after the prompt draft; later fixes were informed by it).",
+  "synthetic": true,
+  "score": {
+    "dataset": "theo-albrecht",
+    "lastBatch": "b01",
+    "recall": {
+      "found": 6,
+      "expected": 6
+    },
+    "precision": {
+      "correct": 6,
+      "observed": 6
+    },
+    "statusAtTarget": {
+      "correct": 4,
+      "expected": 6
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 1,
+      "unexpected": 1
+    },
+    "duplicates": 0,
+    "falsePositives": [],
+    "missed": [],
+    "wrongStatus": [
+      {
+        "key": "porch-light",
+        "expected": "completed",
+        "observed": "conflicted"
+      },
+      {
+        "key": "soup-recipe",
+        "expected": "completed",
+        "observed": "active"
+      }
+    ],
+    "evidence": {
+      "links": 14,
+      "verbatim": 14
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [
+      "mail:dana.kowalski.20261117.0930@example.com"
+    ],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 0,
+      "premature": 0,
+      "total": 0,
+      "list": []
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 3,
+      "modelRequests": 73,
+      "toolCalls": 59,
+      "inputTokens": 314081,
+      "outputTokens": 4578,
+      "costUsd": 0.2562,
+      "seconds": 63
+    },
+    "records": {
+      "processed": 14,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 1
+      }
+    ]
+  }
+}

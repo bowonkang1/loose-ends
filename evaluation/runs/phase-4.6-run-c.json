@@ -1,0 +1,83 @@
+{
+  "run": "phase-4.6-run-c",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.6 run C: plus the expectedStatus contract fix.",
+  "synthetic": true,
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 12,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 12,
+      "observed": 15
+    },
+    "statusAtTarget": {
+      "correct": 12,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 3,
+      "unexpected": 0
+    },
+    "duplicates": 0,
+    "falsePositives": [
+      "Hold off on the full spec until Sam has had a look",
+      "Learn proper sourdough",
+      "Buy groceries"
+    ],
+    "missed": [],
+    "wrongStatus": [],
+    "evidence": {
+      "links": 25,
+      "verbatim": 25
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [
+      "chat:group-book-club/2026-10-11"
+    ],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 0,
+      "premature": 0,
+      "total": 0,
+      "list": []
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 5,
+      "modelRequests": 125,
+      "toolCalls": 102,
+      "inputTokens": 599991,
+      "outputTokens": 9355,
+      "costUsd": 0.4921,
+      "seconds": 106
+    },
+    "records": {
+      "processed": 23,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 3
+      },
+      {
+        "tool": "create_intention",
+        "code": "not_owner_authored",
+        "n": 1
+      },
+      {
+        "tool": "flag_uncertainty",
+        "code": "intention_not_found",
+        "n": 1
+      }
+    ]
+  }
+}

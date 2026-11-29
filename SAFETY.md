@@ -26,11 +26,22 @@ Loose Ends reads personal records and may eventually act on them. This document 
 | Rejected inbox files are recorded by name, hash and error code only, never content | `sources/inbox.ts` | `inbox.test.ts` |
 | Records are only queued, never acted on. No queue entry becomes `processed` except through the agent's completion call; attempts and in-flight claims are bounded | `services/queue.ts` | `queue.test.ts` |
 | The demo endpoint reads only `fixtures/synthetic/`, rejects dataset paths that escape it, and never exposes evaluation targets | `sources/synthetic.ts`, `services/demo.ts` | `api.test.ts`, `fixtures.test.ts` |
+| **Agent tools are allowlisted.** Every model tool call goes through one gateway: unknown tools are denied; JSON and Zod arguments are validated; safety policy applies; writes need an unaborted run and an unexpired claim on the record. Every call is logged to `tool_events`. No tool offers SQL, shell, filesystem, network or external actions | `agent/gateway.ts`, `agent/tools.ts` | `agent-runtime.test.ts` |
+| **Prompt injection can't act.** A low-reliability record can only be cited as `mentions` or `contradicts` and can't originate an intention. Record content reaches the model labeled `untrusted_*` | `agent/trust-policy.ts`, `agent/tools.ts` | `agent-runtime.test.ts` |
+| A draft can only be cited as `mentions` or `reaffirms`. Unknown- or low-reliability records can't complete, withdraw or supersede an intention (checked in the trust policy **and** in the service, atomically). Intentions can't originate from contact- or organization-authored records. Transitions follow the lifecycle, chronology, ownership and excerpt rules | `agent/trust-policy.ts`, `services/intentions.ts` | `agent-policy.test.ts`, `agent-runtime.test.ts`, `lifecycle.test.ts` |
+| No next-step task while an intention is waiting (tool, service and postcondition); only `advance_prerequisite` tasks tied to an unresolved condition, closed automatically when the prerequisite resolves | `agent/tools.ts`, `services/intentions.ts`, `agent/verify.ts`, migration v5 | `agent-policy.test.ts` |
+| A conditional intention becomes ready only with a next-action decision. A proposed action must rest on a verbatim excerpt from a linked, not-low-reliability record, and its local task is created atomically with the transition (deduplicated, under the same claim, cancellation and local-only checks); otherwise the reason for no task is recorded. A postcondition re-checks this for every ready transition | `agent/tools.ts`, `agent/verify.ts` | `agent-ready.test.ts` |
+| The system prompt quotes no phrase from any synthetic fixture, so the benchmarks don't leak into the instructions | `agent/prompt.ts` | `fixtures-generalization.test.ts` |
+| Intention creation requires a prior search and is deduplicated per origin record. At most one open follow-up task per intention; tasks must cite new, linked evidence and are never created for closed or postponed intentions | `agent/tools.ts` | `agent-runtime.test.ts`, `agent-e2e.test.ts` |
+| A record is acknowledged only after deterministic postconditions pass (persisted mutations, valid evidence, consistent tasks and conditions, unchanged records, local actions only). Partial batches are acknowledged per record | `agent/verify.ts`, `agent/runtime.ts` | `agent-runtime.test.ts` |
+| Runs are bounded: model requests, tool calls, tokens and estimated cost are checked before each request; runtime is limited by `AbortController`; transient retries are bounded; cancellation and the kill switch stop further writes and release unacknowledged records | `agent/budget.ts`, `agent/runtime.ts` | `agent-runtime.test.ts` |
+| API keys are read from the environment only and never logged; provider errors are mapped to content-free codes; requests use `store: false` | `agent/providers/openai.ts`, `agent/setup.ts` | `agent-provider.test.ts` |
+| Agent events and JSONL traces carry IDs, names, statuses and counts only; traces go to the git-ignored `traces/private/` | `agent/events.ts` | `agent-runtime.test.ts` |
 | Committed fixtures and example traces are scanned for secrets, home paths and non-example email addresses; example traces must be marked `synthetic` and `sanitized` | `safety/content-scan.ts` | `repo-hygiene.test.ts` |
 
 Not enforced in code, but true today:
 - No route or agent capability runs SQL, shell commands, or arbitrary filesystem or network operations. The only write routes ingest records (`POST /api/records`) or deliver demo batches. The Phase 4 agent port exposes only the queue and read-only record access.
-- Embedded instructions in records are never executed: nothing reads record content except to store it, and no agent exists yet.
+- The model can read record content, so it may be *influenced* by embedded instructions. It can't *act* on them: writes are limited to Loose Ends' own database, validated by the services, and filtered by the trust policy above.
 - Development uses synthetic data only. Real records, runtime databases, `inbox/`, `traces/private/` and `.env` are git-ignored.
 
 **Known limits:**
@@ -39,14 +50,16 @@ Not enforced in code, but true today:
 - Strict immutability means records can't be redacted or erased. That's acceptable only because the data is synthetic.
 - Mutation protection allows requests with no `Origin` header (curl, local scripts). Any program running on this machine can call the API; there is no authentication.
 - "Simulated" verification means fixture provenance is trusted because it is the project's own data, not because anything checked it against a real service.
+- The code can't judge meaning. A model can still link a genuine record to the wrong intention, or label a real completion with the wrong relation, within the rules. Excerpt and chronology checks catch fabrication and staleness, not misreading.
+- With the real provider, record content is sent to OpenAI. Use synthetic data only.
+- Mock providers validate the runtime, not real reasoning quality. Real-model results come from a few single runs on small synthetic sets; behavior varies between runs.
+- Product trade-off: inbox and API records have unknown reliability, so they can no longer complete, withdraw or supersede an intention, even when the owner wrote them. Such changes need a reliable source, or a future user-confirmation step.
 
 ## Planned (not implemented)
 
 - An approval workflow that ties a human approval to the exact action payload, before any external or irreversible action is unblocked
-- Prompt-injection handling for record content passed to the model (records are data, never instructions)
 - Redaction of record content in traces and `tool_events` payloads
-- Per-run limits on tool calls, tokens and wall-clock time
-- A tool registry: every tool purpose-specific with a Zod input schema, and no generic SQL, shell, filesystem or network tools
+- Monitoring UI, cancel and kill-switch endpoints (Phase 5; the runtime interface exists)
 - Trap Pack adversarial scenarios (`server/tests/trap-pack/`)
 - A record redaction/erasure path, needed before any real personal data is used
 

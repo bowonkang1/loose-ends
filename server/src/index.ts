@@ -1,5 +1,8 @@
 import path from 'node:path';
+import { createAgentEvents, writeTraceFiles } from './agent/events.ts';
 import { createAgentPort } from './agent/port.ts';
+import type { AgentRuntime } from './agent/runtime.ts';
+import { buildAgentRuntime } from './agent/setup.ts';
 import { createApp } from './app.ts';
 import { loadEnv, REPO_ROOT, resolveFromRoot } from './config/env.ts';
 import { migrate, openDatabase } from './db/connection.ts';
@@ -8,6 +11,7 @@ import { startServer } from './server.ts';
 import { createAgentTrigger } from './services/agent-trigger.ts';
 import { recoverExpired } from './services/queue.ts';
 import { type InboxWatcher, resolveInboxDir, startInboxWatcher } from './sources/inbox.ts';
+import { loadSyntheticDataset } from './sources/synthetic.ts';
 
 // Default handlers would print full error messages, which may contain record content.
 process.on('uncaughtException', (err) => {
@@ -31,8 +35,34 @@ if (recovered.requeued || recovered.failed) {
 }
 
 const trigger = createAgentTrigger();
-// Phase 4 registers its runner here: agentPort.onRecordsQueued(runAgent)
 export const agentPort = createAgentPort(db, trigger);
+
+// The agent wakes automatically whenever records are queued (inbox, API, demo).
+const agentEvents = createAgentEvents();
+let agent: AgentRuntime | null = null;
+if (env.AGENT_ENABLED) {
+  try {
+    let manifestOwner = null;
+    try {
+      manifestOwner = loadSyntheticDataset(env.DEMO_DATASET).manifest.owner;
+    } catch {
+      // no demo dataset: the owner must come from AGENT_OWNER_NAME
+    }
+    agent = buildAgentRuntime(env, db, agentPort, agentEvents, manifestOwner);
+    if (env.AGENT_TRACE_FILES) writeTraceFiles(agentEvents, resolveFromRoot(env.TRACE_DIR));
+    agentPort.onRecordsQueued(async (reason) => {
+      await agent?.drain(reason);
+    });
+    const status = agent.status();
+    console.log(`[agent] enabled: provider=${status.providerMode} model=${status.model}${status.providerMode === 'mock' ? ' (MOCK: scripted, no AI reasoning)' : ''}`);
+    if (agentPort.counts().pending > 0) trigger.notify('startup');
+  } catch (err) {
+    logError('agent', err);
+    console.error('[agent] not started: check AGENT_PROVIDER and OPENAI_API_KEY');
+  }
+} else {
+  console.log('[agent] disabled (set AGENT_ENABLED=true to run it)');
+}
 
 let inbox: InboxWatcher | null = null;
 if (env.INBOX_WATCH) {
@@ -56,6 +86,7 @@ const server = await startServer(
     demoDatasetName: env.DEMO_DATASET,
     allowedOrigins: new Set(env.CLIENT_ORIGINS),
     allowedHostnames: env.ALLOW_REMOTE_ACCESS ? [env.HOST] : [],
+    agent: () => agent,
   }),
   { host: env.HOST, port: env.PORT },
 );
@@ -68,6 +99,7 @@ async function shutdown(signal: string) {
   console.log(`[server] ${signal} received, shutting down`);
   await new Promise((resolve) => server.close(resolve));
   await inbox?.close();
+  agent?.cancel();
   await trigger.close();
   db.close();
   process.exit(0);

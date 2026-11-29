@@ -1,0 +1,105 @@
+{
+  "run": "phase-4.7-heldout",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "note": "Phase 4.7 held-out set marisol-vega (written before any run on it; frozen implementation d1048fca; never tuned on).",
+  "synthetic": true,
+  "score": {
+    "dataset": "marisol-vega",
+    "lastBatch": "b01",
+    "recall": {
+      "found": 6,
+      "expected": 6
+    },
+    "precision": {
+      "correct": 6,
+      "observed": 6
+    },
+    "statusAtTarget": {
+      "correct": 4,
+      "expected": 6
+    },
+    "transitions": {
+      "expected": 5,
+      "correct": 3,
+      "unexpected": 0
+    },
+    "duplicates": 0,
+    "falsePositives": [],
+    "missed": [],
+    "wrongStatus": [
+      {
+        "key": "omar-letter",
+        "expected": "completed",
+        "observed": "active"
+      },
+      {
+        "key": "ben-package",
+        "expected": "completed",
+        "observed": "active"
+      }
+    ],
+    "evidence": {
+      "links": 15,
+      "verbatim": 15
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 1,
+      "premature": 0,
+      "total": 1,
+      "list": [
+        {
+          "intention": "Pay the passport renewal fee online once the new debit card arrives",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 4,
+      "modelRequests": 81,
+      "toolCalls": 68,
+      "inputTokens": 402568,
+      "outputTokens": 5708,
+      "costUsd": 0.3276,
+      "seconds": 85
+    },
+    "records": {
+      "processed": 13,
+      "failed": 0,
+      "released": 0
+    },
+    "toolRefusals": [
+      {
+        "tool": "search_evidence",
+        "code": null,
+        "n": 2
+      },
+      {
+        "tool": "update_intention",
+        "code": "condition_relation_mismatch",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "draft_not_sent",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "intention_not_found",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 1
+      }
+    ]
+  }
+}

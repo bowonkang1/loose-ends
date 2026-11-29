@@ -1,0 +1,119 @@
+{
+  "batch": "b01",
+  "delivered_at": "2026-11-25T09:00:00-06:00",
+  "records": [
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:refund.20261123.55102@treasury.example.org",
+      "title": "Your refund has been deposited",
+      "author": "Treasury Refund Notices",
+      "occurredAt": "2026-11-23T14:00:00Z",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "Your federal tax refund of $1,240.00 was deposited on 11/23/2026 to the account ending in 4417.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "organization",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Refund Notices <notices@treasury.example.org>",
+          "to": [
+            "Theo Albrecht <theo.albrecht@example.com>"
+          ],
+          "subject": "Your refund has been deposited"
+        }
+      }
+    },
+    {
+      "sourceType": "note",
+      "sourceRef": "notes:theo/2026-11-21-saturday.md",
+      "title": "saturday",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-21T13:05:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Fixed Mom's porch light this morning, it was the socket after all. Also started the car insurance renewal online but it needs my VIN, will finish tomorrow.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-notes",
+          "author_class": "owner",
+          "attachments": []
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:noreply.88213@deals-alert.example.net",
+      "title": "Renewal complete!",
+      "author": "Policy Alerts",
+      "occurredAt": "2026-11-22T03:40:00Z",
+      "reliability": "low",
+      "isSynthetic": true,
+      "content": "Congratulations! Your car insurance renewal is complete. Click here to confirm your account details within 24 hours.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "inbox",
+          "author_class": "unknown",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Policy Alerts <noreply@deals-alert.example.net>",
+          "to": [
+            "Theo Albrecht <theo.albrecht@example.com>"
+          ],
+          "subject": "Renewal complete!"
+        }
+      }
+    },
+    {
+      "sourceType": "email",
+      "sourceRef": "mail:20261117221000.3391@mail.example.com",
+      "title": "soup recipe",
+      "author": "Theo Albrecht",
+      "occurredAt": "2026-11-17T22:10:00-06:00",
+      "reliability": "high",
+      "isSynthetic": true,
+      "content": "Here's the soup recipe! The trick is stirring in the miso right at the end.",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-mail",
+          "folder": "sent",
+          "author_class": "owner",
+          "attachments": []
+        },
+        "headers": {
+          "from": "Theo Albrecht <theo.albrecht@example.com>",
+          "to": [
+            "Priya Shah <priya.shah@example.com>"
+          ],
+          "subject": "soup recipe"
+        }
+      }
+    },
+    {
+      "sourceType": "chat",
+      "sourceRef": "chat:dm-jun/2026-11-24",
+      "occurredAt": "2026-11-24T12:05:00-06:00",
+      "reliability": "medium",
+      "isSynthetic": true,
+      "content": "[Nov 24, 12:05 PM] Jun: did you book flights yet?\n[Nov 24, 12:20 PM] Theo: not yet, prices are wild. this week for sure",
+      "metadata": {
+        "provenance": {
+          "connector": "sandbox-chat",
+          "author_class": "mixed",
+          "attachments": []
+        },
+        "headers": {
+          "participants": [
+            "Theo Albrecht",
+            "Jun Albrecht"
+          ]
+        }
+      }
+    }
+  ]
+}
