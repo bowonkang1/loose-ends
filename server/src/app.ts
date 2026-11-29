@@ -9,6 +9,7 @@ import { agentRouter } from './routes/agent.ts';
 import { healthRouter } from './routes/health.ts';
 import { ingestionRouter } from './routes/ingestion.ts';
 import { intentionsRouter } from './routes/intentions.ts';
+import { proposalsRouter } from './routes/proposals.ts';
 import { recordsRouter } from './routes/records.ts';
 
 export type AppDeps = Parameters<typeof buildContext>[0];
@@ -29,6 +30,7 @@ export function createApp(deps: AppDeps) {
   app.use('/api', intentionsRouter(ctx));
   app.use('/api', ingestionRouter(ctx));
   app.use('/api', agentRouter(ctx));
+  app.use('/api', proposalsRouter(ctx));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

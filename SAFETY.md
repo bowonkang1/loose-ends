@@ -33,6 +33,12 @@ Loose Ends reads personal records and may eventually act on them. This document 
 | A conditional intention becomes ready only with a next-action decision. A proposed action must rest on a verbatim excerpt from a linked, not-low-reliability record, and its local task is created atomically with the transition (deduplicated, under the same claim, cancellation and local-only checks); otherwise the reason for no task is recorded. A postcondition re-checks this for every ready transition | `agent/tools.ts`, `agent/verify.ts` | `agent-ready.test.ts` |
 | Intention creation is refused for already-done actions, inconsistent category, role or timing, unexplained existing candidates, and (in chats) excerpts that aren't the owner's own words | `agent/tools.ts` | `agent-coverage.test.ts` |
 | The coverage review is bounded (at most two requests, within turn, budget and cancellation limits). Each claimed handling is checked against recorded evidence. It never changes state and never fails a record | `agent/runtime.ts`, `agent/tools.ts` | `agent-coverage.test.ts` |
+| Execution control persists across restarts. Pause stops before the next record; cancel aborts the active run and pauses; emergency stop aborts the run and its model request and refuses every further tool call and write until an acknowledged resume | `agent/control.ts`, `agent/runtime.ts`, `agent/gateway.ts`, `routes/agent.ts` | `agent-control.test.ts`, `agent-reliability.test.ts` |
+| Nothing is acknowledged after a run was aborted; unfinished records are released without spending attempts; automatic continuation never follows cancellation, pause, emergency stop, failures, no progress or an exhausted cumulative budget, and is bounded per wake-up | `agent/runtime.ts` | `agent-reliability.test.ts` |
+| The cumulative budget spans databases and applies a safety margin to estimated cost; a run does not start a record its remaining budget probably cannot cover; a record that repeatedly exhausts a full run budget is failed, not retried forever | `agent/runtime.ts`, `agent/budget.ts` | `agent-reliability.test.ts` |
+| Retrieved context candidates are bounded (count and characters), labeled untrusted, and change nothing; creation still requires a search | `agent/context.ts` | `agent-context.test.ts` |
+| Monitoring events and the audit trail are content-free and append-only (database triggers); the SSE stream replays in order after reconnects and cleans up listeners | `agent/events.ts`, `routes/agent.ts`, migration `0006` | `agent-control.test.ts` |
+| Proposals: the agent can only propose consequential changes backed by unknown-reliability evidence; only the user decides, over the guarded API; approval re-validates and otherwise marks the proposal stale; source reliability is never raised; each proposal is decided once | `services/proposals.ts`, `agent/tools.ts`, `routes/proposals.ts` | `proposals.test.ts` |
 | The system prompt quotes no phrase from any synthetic fixture, so the benchmarks don't leak into the instructions | `agent/prompt.ts` | `fixtures-generalization.test.ts` |
 | Intention creation requires a prior search and is deduplicated per origin record. At most one open follow-up task per intention; tasks must cite new, linked evidence and are never created for closed or postponed intentions | `agent/tools.ts` | `agent-runtime.test.ts`, `agent-e2e.test.ts` |
 | A record is acknowledged only after deterministic postconditions pass (persisted mutations, valid evidence, consistent tasks and conditions, unchanged records, local actions only). Partial batches are acknowledged per record | `agent/verify.ts`, `agent/runtime.ts` | `agent-runtime.test.ts` |
@@ -55,13 +61,14 @@ Not enforced in code, but true today:
 - The code can't judge meaning. A model can still link a genuine record to the wrong intention, or label a real completion with the wrong relation, within the rules. Excerpt and chronology checks catch fabrication and staleness, not misreading.
 - With the real provider, record content is sent to OpenAI. Use synthetic data only.
 - Mock providers validate the runtime, not real reasoning quality. Real-model results come from a few single runs on small synthetic sets; behavior varies between runs.
-- Product trade-off: inbox and API records have unknown reliability, so they can no longer complete, withdraw or supersede an intention, even when the owner wrote them. Such changes need a reliable source, or a future user-confirmation step.
+- Product trade-off: inbox and API records have unknown reliability, so they can't complete, withdraw or supersede an intention automatically, even when the owner wrote them. Since Phase 5 the agent can propose such a change for the user to approve.
+- Cancellation can't undo committed writes, and an aborted provider request may still be processed (and billed) by the provider.
 
 ## Planned (not implemented)
 
 - An approval workflow that ties a human approval to the exact action payload, before any external or irreversible action is unblocked
 - Redaction of record content in traces and `tool_events` payloads
-- Monitoring UI, cancel and kill-switch endpoints (Phase 5; the runtime interface exists)
+- A monitoring UI for the Phase 5 control, stream and proposal APIs
 - Trap Pack adversarial scenarios (`server/tests/trap-pack/`)
 - A record redaction/erasure path, needed before any real personal data is used
 

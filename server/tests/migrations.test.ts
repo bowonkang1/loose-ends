@@ -18,7 +18,7 @@ describe('frozen migrations', () => {
 describe('migrate', () => {
   it('builds a fresh database at the latest version with foreign keys left on', () => {
     const db = openDatabase(':memory:');
-    expect(migrate(db)).toEqual([1, 2, 3, 4, 5]);
+    expect(migrate(db)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(getSchemaVersion(db)).toBe(LATEST_SCHEMA_VERSION);
     expect(db.pragma('foreign_keys', { simple: true })).toBe(1);
     expect(migrate(db)).toEqual([]);
@@ -48,7 +48,7 @@ describe('migrate', () => {
       INSERT INTO tool_events (id, agent_run_id, tool_name, status) VALUES ('te', 'run', 'read_record', 'succeeded');
     `);
 
-    expect(migrate(db)).toEqual([2, 3, 4, 5]);
+    expect(migrate(db)).toEqual([2, 3, 4, 5, 6]);
     expect(db.pragma('foreign_key_check')).toEqual([]);
 
     const status = (id: string) => (db.prepare('SELECT status FROM intentions WHERE id = ?').get(id) as { status: string }).status;

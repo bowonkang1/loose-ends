@@ -407,21 +407,22 @@ describe('provider failures, budgets, cancellation and claims', () => {
   it('enforces request, tool-call, token and cost budgets before spending them', async () => {
     add('Water the plants.');
     const twoTurns = conversation((v) => (v.turn === 1 ? [call('list_new_records', {})] : 'done'));
-    const requests = makeAgent(db, twoTurns, { budget: { maxModelRequests: 1 } });
+    // The same record is released repeatedly here; the repeat bound has its own test (agent-reliability).
+    const requests = makeAgent(db, twoTurns, { budget: { maxModelRequests: 1 }, maxBudgetReleasesPerRecord: 99 });
     expect(await requests.runtime.runOnce('manual')).toMatchObject({ outcome: 'budget_exhausted', status: 'aborted' });
 
-    const tools = makeAgent(db, conversation(() => [call('list_new_records', {}), call('list_new_records', {}), call('list_new_records', {})]), { budget: { maxToolCalls: 2 } });
+    const tools = makeAgent(db, conversation(() => [call('list_new_records', {}), call('list_new_records', {}), call('list_new_records', {})]), { budget: { maxToolCalls: 2 }, maxBudgetReleasesPerRecord: 99 });
     const toolRun = await tools.runtime.runOnce('manual');
     expect(toolRun).toMatchObject({ outcome: 'budget_exhausted' });
     expect(toolEvents(db, toolRun!.runId).map((e) => e.decision)).toEqual(['allowed', 'allowed', 'budget_exhausted']);
 
-    const tokens = makeAgent(db, conversation((v) => (v.turn === 1 ? [call('list_new_records', {})] : 'done'), { inputTokens: 20_000, outputTokens: 500 }), { budget: { maxTokens: 22_000 } });
+    const tokens = makeAgent(db, conversation((v) => (v.turn === 1 ? [call('list_new_records', {})] : 'done'), { inputTokens: 20_000, outputTokens: 500 }), { budget: { maxTokens: 22_000 }, maxBudgetReleasesPerRecord: 99 });
     const tokenRun = await tokens.runtime.runOnce('manual');
     expect(tokenRun).toMatchObject({ outcome: 'budget_exhausted' });
     expect(tokenRun!.usage).toMatchObject({ modelRequests: 1, inputTokens: 20_000, outputTokens: 500 });
     expect(tokenRun!.usage.costUsd).toBeCloseTo((20_000 * 0.75 + 500 * 4.5) / 1e6);
 
-    const cost = makeAgent(db, twoTurns, { budget: { maxCostUsd: 0.00001 } });
+    const cost = makeAgent(db, twoTurns, { budget: { maxCostUsd: 0.00001 }, maxBudgetReleasesPerRecord: 99 });
     expect(await cost.runtime.runOnce('manual')).toMatchObject({ outcome: 'budget_exhausted' });
     expect(cost.provider.calls).toBe(0);
   });
@@ -439,7 +440,9 @@ describe('provider failures, budgets, cancellation and claims', () => {
     add('Call the bank.');
     expect(await runtime.runOnce('manual')).toBeNull(); // $0.006 left: not enough for one worst-case request
     expect(provider.calls).toBe(2);
-    expect(events.recent().at(-1)).toMatchObject({ type: 'budget_exhausted', scope: 'total' });
+    expect(events.recent().at(-2)).toMatchObject({ type: 'budget_exhausted', scope: 'total' });
+    expect(events.recent().at(-1)).toMatchObject({ type: 'processing_blocked', reason: 'total_budget_exhausted' });
+    expect(runtime.status()).toMatchObject({ state: 'blocked', blockedReason: 'total_budget_exhausted' });
     expect(spent).toBeLessThanOrEqual(0.03);
   });
 
@@ -452,6 +455,10 @@ describe('provider failures, budgets, cancellation and claims', () => {
     expect(hanging.runtime.cancel()).toBe(true);
     expect(await pending).toMatchObject({ status: 'aborted', outcome: 'cancelled' });
     expect(queueRow(db, rec)).toMatchObject({ status: 'pending', attempts: 0 });
+    // Cancellation pauses the agent so nothing restarts on its own; resuming is explicit.
+    expect(hanging.runtime.status()).toMatchObject({ state: 'paused', control: { mode: 'paused', reason: 'cancelled' } });
+    expect(await hanging.runtime.runOnce('manual')).toBeNull();
+    expect(hanging.runtime.resume()).toBe(true);
 
     let runtimeRef: { cancel(): boolean } | null = null;
     const selfCancel = makeAgent(
@@ -464,7 +471,8 @@ describe('provider failures, budgets, cancellation and claims', () => {
     runtimeRef = selfCancel.runtime;
     const run = await selfCancel.runtime.runOnce('manual');
     expect(run).toMatchObject({ outcome: 'cancelled' });
-    expect(toolEvents(db, run!.runId).map((e) => e.decision)).toEqual(['allowed', 'cancelled']);
+    // Once cancelled, no further tool call is executed at all (not even reads).
+    expect(toolEvents(db, run!.runId).map((e) => e.decision)).toEqual(['cancelled']);
     expect(intentions(db)).toEqual([]);
   });
 
@@ -556,10 +564,14 @@ describe('isolation, mock labeling and traces', () => {
       stop();
       const all = JSON.stringify(events.recent());
       expect(all).not.toContain('passport');
-      expect(events.recent().map((e) => e.type)).toEqual(['run_started', 'record_started', 'model_request', 'tool_call', 'model_request', 'record_finished', 'run_finished']);
+      expect(events.recent().map((e) => e.type)).toEqual([
+        'run_started', 'records_claimed', 'record_started', 'context_retrieved',
+        'model_request_started', 'model_request', 'budget_updated', 'tool_call',
+        'model_request_started', 'model_request', 'budget_updated', 'record_finished', 'run_finished',
+      ]);
       const [file] = readdirSync(dir);
       expect(file).toBe(`${run!.runId}.jsonl`);
-      expect(readFileSync(path.join(dir, file!), 'utf8').trim().split('\n')).toHaveLength(7);
+      expect(readFileSync(path.join(dir, file!), 'utf8').trim().split('\n')).toHaveLength(13);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

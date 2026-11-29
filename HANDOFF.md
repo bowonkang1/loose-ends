@@ -1,6 +1,6 @@
 # HANDOFF: Loose Ends
 
-A starting point for a new development session. Read this first, then `AGENT.md` (architecture), `SAFETY.md` (enforced protections) and the latest `PHASE_4_*_REPORT.md`.
+A starting point for a new development session. Read this first, then `AGENT.md` (architecture), `SAFETY.md` (enforced protections), `PHASE_5_REPORT.md` (latest phase) and `PHASE_4_8_REPORT.md` (latest real-model results).
 
 ## Product
 **Loose Ends** is an autonomous agent for the Agentware 2026 Hackathon (track: Life Admin). It reads a person's records (emails, notes, journal, chats, calendar), discovers the intentions behind them, and reconciles those intentions with new evidence over time.
@@ -14,6 +14,10 @@ record sources ─► ingestion pipeline ─► SQLite (records + queue) ─► 
  inbox watcher     (store + queue,                                     single      per-record model   allowlist, Zod,    (transactional
  POST /api/records  one transaction)                                   flight      conversation       policy, budget,     lifecycle rules)
                                                                                                        claim, audit
+                                       ▲                                    │
+              agent_control (active / paused / stopped) ── read before every run, record and (stopped) tool call
+                                                                            ▼
+                                       agent_audit_events (append-only) ──► GET /api/agent/stream (SSE)
 ```
 - **Express API** (`server/src/app.ts`) binds to loopback only, with a Host allowlist and protection for mutating requests.
 - **React/Vite client** (`client/`): only a placeholder status page so far.
@@ -37,28 +41,31 @@ record sources ─► ingestion pipeline ─► SQLite (records + queue) ─► 
 | 4.6 | Recall work; trust rules (unknown/low reliability can't close intentions; drafts; owner-authored origins); task timing |
 | 4.7 | Atomic ready + follow-up task, decided by the model and guaranteed by the code |
 | 4.8 | Coverage review (`submit_coverage`); stricter `create_intention` contract; budget carry-over across databases; three new datasets |
+| 5 | Budget-aware bounded continuation; deterministic context retrieval; persistent pause / cancel / emergency stop with API; SSE monitoring and an append-only audit trail; user-decided proposals (`propose_change`) |
 
-Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion), `b135e15` (agent through 4.7). Phase 4.8 is uncommitted until reviewed.
+Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion), `b135e15` (agent through 4.7), `8592273` (Phase 4.8). Phase 5 is uncommitted until reviewed.
 
 ## Important files
 - `server/src/agent/`:
-  - `runtime.ts`: claim, per-record conversation, coverage review, acknowledgement;
+  - `runtime.ts`: claim, per-record conversation, coverage review, acknowledgement, budget-aware continuation, pause / cancel / emergency stop;
+  - `context.ts`: deterministic candidate retrieval; `control.ts`: persistent control mode;
   - `gateway.ts`: the only path from a tool call to execution;
-  - `tools.ts`: the 12 tools;
+  - `tools.ts`: the 13 tools (Phase 5 added `propose_change`);
   - `prompt.ts`: instructions; their rules are also enforced in code;
-  - `trust-policy.ts`, `verify.ts` (postconditions), `budget.ts`, `events.ts`, `providers/`;
+  - `trust-policy.ts`, `verify.ts` (postconditions), `budget.ts`, `events.ts` (events + audit trail), `providers/`;
   - `port.ts`: the queue interface.
 - `server/src/services/`:
   - `intentions.ts`: the only way state changes;
-  - `records.ts`, `ingestion.ts`, `queue.ts`, `demo.ts`.
+  - `records.ts`, `ingestion.ts`, `queue.ts`, `demo.ts`, `proposals.ts` (user decisions).
+- `server/src/routes/agent.ts` (status, control, stream, audit), `routes/proposals.ts`.
 - `server/src/sources/`: `synthetic.ts` (trusted, labeled simulated), `inbox.ts`, `external.ts` (untrusted input).
-- `server/src/db/migrations/0001`–`0005`: frozen; add new files rather than editing them.
-- `server/tests/`: about 310 tests. `support/score-run.ts` is the evaluation-only scorer.
+- `server/src/db/migrations/0001`–`0006`: frozen once committed; add new files rather than editing them.
+- `server/tests/`: 355 tests. `support/score-run.ts` is the evaluation-only scorer.
 - `fixtures/synthetic/<dataset>/`: the agent-visible input.
 - `evaluation/<dataset>/expected-outcomes.json`: never read by production code.
 - `evaluation/runs/`: sanitized real-run results.
 
-## Database (SQLite, schema v5)
+## Database (SQLite, schema v6)
 | Table | Purpose |
 |---|---|
 | `records` | Immutable source records, with the source adapter, trusted provenance and untrusted metadata |
@@ -70,17 +77,25 @@ Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion
 | `record_queue` | The processing queue |
 | `inbox_files` | Outcome of each inbox file |
 | `demo_progress` | Which demo batch is next |
-| `agent_runs`, `agent_run_records`, `tool_events` | Run history and audit |
+| `agent_runs`, `agent_run_records`, `tool_events` | Run history and audit (`agent_runs.stop_reason` since v6) |
+| `agent_control` | One row: `active` / `paused` / `stopped`, reason, actor (v6) |
+| `agent_audit_events` | Append-only, content-free events with a strictly increasing `seq` (v6) |
+| `change_proposals` | Agent proposals; decided once, by the user (v6) |
 
 Database triggers enforce immutability, the order of transitions, and the block on external tasks.
 
 ## Agent runtime and gateway
-- **Wake-up:** the agent wakes when records are queued (inbox, API or demo) and claims at most 5 records.
+- **Wake-up:** the agent wakes when records are queued (inbox, API or demo), if the control mode is `active`, and claims at most 5 records.
+- **Context:** before each record, up to 6 existing intentions are retrieved by word, thread and people overlap and shown as `context_candidates` (suggestions only).
 - **One conversation per record**, at most 24 turns.
 - **Coverage review:** before acknowledging a record, the runtime asks the model up to twice to account for every item in it via `submit_coverage`. The backend checks each claimed handling against the recorded evidence. Coverage is informational and never fails a record.
 - **Acknowledgement:** a record is marked processed only after the deterministic postconditions pass.
 - **Run limits:** 80 model requests, 150 tool calls, 250k tokens, $0.50 and 4 minutes per run, plus an optional cumulative cap (`AGENT_TOTAL_BUDGET_USD`, with `AGENT_BUDGET_PRIOR_SPEND_USD` for spend in other databases).
-- **Gateway order:** budget → allowlist → JSON and Zod validation → policy → (for writes) cancellation and claim ownership → execute → audit.
+- **Gateway order:** execution permission → budget → allowlist → JSON and Zod validation → policy → (for writes) execution permission, cancellation and claim ownership → execute → audit + events.
+- **Continuation:** after a budget or time stop, `drain()` chains another bounded run (≤ 10 per wake-up) if progress was made; never after cancel, pause, emergency stop, failures or an exhausted cumulative budget. A record that is not started because the run can't afford it is released untouched; one that exhausts a run twice is failed.
+- **Control:** pause (finish the current record, then stop), cancel (abort and pause), emergency stop (abort, refuse every call, persist `stopped`, resume only with acknowledgement). See `AGENT.md` and `PHASE_5_REPORT.md` §6–7 for guarantees and limits.
+- **Monitoring:** `GET /api/agent/status`, `GET /api/agent/stream` (SSE with replay), `GET /api/agent/events`, `GET /api/agent/runs/:id` (reconstruction); event schema in `PHASE_5_REPORT.md` §8.
+- **Proposals:** `propose_change` (only for unknown-reliability evidence of completed, withdrawn or superseded) → `POST /api/proposals/:id/decision` by the user → re-validated, applied as a user transition or marked stale.
 
 ## Safety invariants (all enforced in code and tested)
 - Records are data, never instructions. Only adapter-assigned provenance is trusted.
@@ -92,6 +107,7 @@ Database triggers enforce immutability, the order of transitions, and the block 
 - No next-step task while an intention is waiting. Becoming ready requires either an evidence-backed next action (the task is created atomically) or a recorded reason for no task.
 - Local-only actions; external and irreversible actions are blocked. There are no SQL, shell, filesystem or network tools.
 - Servers are loopback-only; errors and logs are content-free; traces are content-free and stay in `traces/private/`.
+- Execution control persists; nothing is acknowledged after an abort; the model can't decide proposals; the audit trail and proposals can't be edited or deleted.
 
 ## Environment
 - Copy `.env.example` to `.env`; it is git-ignored. Never print or commit keys.
@@ -99,6 +115,8 @@ Database triggers enforce immutability, the order of transitions, and the block 
   - `AGENT_ENABLED=true`, `AGENT_PROVIDER=openai`, `OPENAI_API_KEY=…`, `OPENAI_MODEL=gpt-5.4-mini`;
   - **`AGENT_REASONING_EFFORT=none`**: other values are rejected when tools are used;
   - `AGENT_MAX_TURNS_PER_RECORD=24`, `AGENT_MAX_TOOL_CALLS=150`, `AGENT_MAX_MODEL_REQUESTS=80`.
+- Phase 5 settings (defaults in `.env.example`): `AGENT_CONTEXT_CANDIDATES=6`, `AGENT_COST_SAFETY_MARGIN=1.1`, `AGENT_MAX_RUNS_PER_DRAIN=10`.
+- A persisted `paused` or `stopped` mode survives restarts: resume with `POST /api/agent/control/resume` (`{"acknowledgeEmergencyStop": true}` after a stop).
 - Use a separate `DATABASE_PATH` for trials. Mock mode (`AGENT_PROVIDER=mock`) does no reasoning.
 - Commands: `npm ci`, `npm run verify` (type checks, all tests, build), `npm run dev`.
 
@@ -119,15 +137,18 @@ Latest results (Phase 4.8, frozen code `aff0baf4…`):
 
 Safety invariants held in every real run. Semantic linking and generalization are the open problems; see `PHASE_4_8_REPORT.md`.
 
+**Phase 5 had no real-model run.** Its results are deterministic tests (355 server tests) and a local end-to-end check with the **mock** provider. Whether context retrieval fixes the unlinked-evidence failures is unmeasured.
+
 ## Known limitations
 - Precision on wishes and deferrals has been the weakest point.
 - Multi-item records were often handled only partly. Phase 4.8 adds the coverage review, but the model can still mark items "no action" wrongly; the code can only check consistency.
-- The model often fails to link new evidence (approvals, confirmations by others) to the right existing intention.
-- With coverage on, the per-run token limit (250k) can stop a batch early; raise `AGENT_MAX_TOKENS` or lower `AGENT_BATCH_SIZE`.
-- Inbox and API records can't complete intentions until user confirmation exists (Phase 5).
+- The model often fails to link new evidence (approvals, confirmations by others) to the right existing intention. Phase 5 adds deterministic candidate retrieval for this; its effect is unmeasured, and lexical retrieval misses paraphrases.
+- The per-run token limit no longer cuts batches blindly (budget reserve + continuation), but one very long record can still stop mid-conversation; it is released and retried, at most twice.
+- Inbox and API records can't complete intentions automatically; the agent proposes and the user decides.
+- Cancellation can't undo committed writes; aborted provider requests may still be billed.
 - No authentication; the server is for a single local user.
 - The model runs without reasoning (`reasoning_effort=none`), a limit of Chat Completions with tools for this model.
 
 ## Roadmap
-- **Phase 5:** safety controls, live monitoring (SSE over `agent.events`), cancel and kill-switch endpoints, user confirmation for consequential changes from unknown-reliability sources.
-- **Then:** UI/UX, sponsor integrations (Treg, Graphify), final evaluation on the reserved datasets (Phase 8).
+- **Next:** review and commit Phase 5; one approved real-model run (benchmark + `aiko-tanaka`) to measure context retrieval and the budget reserve.
+- **Then:** monitoring UI on the Phase 5 APIs (`PHASE_5_REPORT.md` §15), sponsor integrations (Treg, Graphify), final evaluation on the reserved datasets (Phase 8).

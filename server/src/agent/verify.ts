@@ -14,7 +14,8 @@ export type Mutation =
   | { kind: 'intention_created'; intentionId: string }
   | { kind: 'intention_changed'; intentionId: string; transitionId: string | null; evidenceIds: string[]; taskIds: string[]; status: IntentionStatus }
   | { kind: 'task_created'; intentionId: string; taskId: string }
-  | { kind: 'task_resolved'; intentionId: string; taskId: string; status: 'done' | 'cancelled' };
+  | { kind: 'task_resolved'; intentionId: string; taskId: string; status: 'done' | 'cancelled' }
+  | { kind: 'proposal_created'; intentionId: string; proposalId: string };
 
 export interface VerificationCheck {
   check: string;
@@ -48,6 +49,12 @@ export function verifyOutcome(
       if (m.transitionId && !exists('intention_transitions', m.transitionId)) fail('persisted', `transition ${m.transitionId} missing`);
       for (const id of m.evidenceIds) if (!exists('evidence_links', id)) fail('persisted', `evidence ${id} missing`);
       for (const id of m.taskIds) if (!exists('tasks', id)) fail('persisted', `task ${id} missing`);
+    }
+    if (m.kind === 'proposal_created') {
+      // A proposal is a request to the user: it exists, awaits (or received) a user decision, and decided nothing itself.
+      const p = db.prepare('SELECT status, decided_by FROM change_proposals WHERE id = ?').get(m.proposalId) as { status: string; decided_by: string | null } | undefined;
+      if (!p) fail('persisted', `proposal ${m.proposalId} missing`);
+      else if (p.status !== 'pending' && p.decided_by !== 'user') fail('persisted', `proposal ${m.proposalId} decided without the user`);
     }
     if (m.kind === 'task_created' || m.kind === 'task_resolved') {
       const task = db.prepare('SELECT status, action_kind FROM tasks WHERE id = ?').get(m.taskId) as

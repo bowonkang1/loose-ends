@@ -60,6 +60,12 @@ export const envSchema = z
     AGENT_BUDGET_PRIOR_SPEND_USD: z.coerce.number().min(0).max(1000).default(0),
     // Ask the model for a coverage review of every item in a record before finishing it.
     AGENT_COVERAGE_REVIEW: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+    // Estimated costs are multiplied by this before comparison with AGENT_TOTAL_BUDGET_USD (estimates can be off).
+    AGENT_COST_SAFETY_MARGIN: z.coerce.number().min(1).max(3).default(1.1),
+    // Existing intentions retrieved automatically for each record as context (0 disables).
+    AGENT_CONTEXT_CANDIDATES: z.coerce.number().int().min(0).max(10).default(6),
+    // Bounded runs one wake-up may chain when a run stopped for budget or time reasons.
+    AGENT_MAX_RUNS_PER_DRAIN: z.coerce.number().int().min(1).max(50).default(10),
     // USD per million tokens. Defaults are gpt-5.4-mini list prices; check OpenAI's pricing page.
     AGENT_PRICE_INPUT_PER_MTOK: z.coerce.number().min(0).default(0.75),
     AGENT_PRICE_OUTPUT_PER_MTOK: z.coerce.number().min(0).default(4.5),

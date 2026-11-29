@@ -10,6 +10,7 @@ export const ID_PREFIXES = {
   task: 'tsk',
   agentRun: 'run',
   toolEvent: 'tev',
+  proposal: 'prp',
 } as const;
 export type IdKind = keyof typeof ID_PREFIXES;
 

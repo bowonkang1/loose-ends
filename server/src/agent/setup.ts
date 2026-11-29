@@ -18,6 +18,9 @@ export function runtimeConfigFromEnv(env: Env, fallbackOwner: OwnerIdentity | nu
     totalBudgetUsd: env.AGENT_TOTAL_BUDGET_USD,
     priorSpendUsd: env.AGENT_BUDGET_PRIOR_SPEND_USD,
     coverageReview: env.AGENT_COVERAGE_REVIEW,
+    costSafetyMargin: env.AGENT_COST_SAFETY_MARGIN,
+    contextCandidates: env.AGENT_CONTEXT_CANDIDATES,
+    maxRunsPerDrain: env.AGENT_MAX_RUNS_PER_DRAIN,
     budget: {
       maxModelRequests: env.AGENT_MAX_MODEL_REQUESTS,
       maxToolCalls: env.AGENT_MAX_TOOL_CALLS,

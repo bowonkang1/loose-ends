@@ -52,7 +52,7 @@ describe('OpenAI provider', () => {
     expect(seen.body).toMatchObject({
       model: 'gpt-5.4-mini', tool_choice: 'auto', parallel_tool_calls: false, max_completion_tokens: 900, store: false, reasoning_effort: 'low',
     });
-    expect(seen.body.tools).toHaveLength(12);
+    expect(seen.body.tools).toHaveLength(13);
     expect(seen.body.tools[0]).toMatchObject({ type: 'function', function: { name: 'list_new_records' } });
     expect(seen.body.messages[2]).toEqual({ role: 'assistant', content: null, tool_calls: [{ id: 'call_0', type: 'function', function: { name: 'list_new_records', arguments: '{}' } }] });
     expect(seen.body.messages[3]).toEqual({ role: 'tool', tool_call_id: 'call_0', content: '{"ok":true}' });

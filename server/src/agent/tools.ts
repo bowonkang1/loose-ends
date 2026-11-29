@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Db } from '../db/connection.ts';
 import { PublicError } from '../lib/errors.ts';
+import { createProposal } from '../services/proposals.ts';
 import { applyIntentionChange, createIntention, excerptOccursIn } from '../services/intentions.ts';
 import { getStoredRecord, type StoredRecord } from '../services/record-reader.ts';
 import type { ToolSideEffect } from '../tools/types.ts';
@@ -674,6 +675,42 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
       const after = currentStatus(ctx.db, args.intentionId);
       ctx.state.mutations.push({ kind: 'intention_changed', intentionId: args.intentionId, transitionId: result.transitionId, evidenceIds: result.evidenceIds, taskIds: [], status: after });
       return { status: after, recorded: relation, evidenceIds: result.evidenceIds };
+    },
+  }),
+  tool({
+    name: 'propose_change',
+    description:
+      "Propose (not apply) completed, withdrawn or superseded when the ONLY evidence is a record of unknown reliability (e.g. one dropped into the inbox), which cannot close an intention on its own. The user decides later; nothing changes now. Not for high- or medium-reliability records (use update_intention) and not for low-reliability ones (they can only be mentions or contradicts).",
+    input: z
+      .object({
+        intentionId: id,
+        expectedStatus: z.enum(INTENTION_STATUSES),
+        toStatus: z.enum(['completed', 'withdrawn', 'superseded']),
+        recordId: id,
+        excerpt,
+        rationale: reason,
+        supersededBy: id.optional(),
+      })
+      .strict(),
+    kind: 'write',
+    sideEffect: 'write_local',
+    run(ctx, args) {
+      const record = requireRecord(ctx, args.recordId);
+      if (record.reliability === 'low') fail('low_reliability_source', 'a low-reliability record cannot support a proposal; cite it as mentions or contradicts');
+      if (record.reliability !== 'unknown') fail('use_update_intention', `this record is ${record.reliability} reliability: apply the change with update_intention if the evidence supports it`);
+      if (record.trusted.provenance?.folder === 'drafts') fail('draft_not_sent', 'a draft was never sent and cannot support a proposal');
+      const { proposalId, deduplicated } = createProposal(ctx.db, {
+        intentionId: args.intentionId,
+        agentRunId: ctx.runId,
+        recordId: args.recordId,
+        expectedStatus: args.expectedStatus,
+        toStatus: args.toStatus,
+        excerpt: args.excerpt,
+        rationale: args.rationale,
+        supersededBy: args.supersededBy,
+      });
+      ctx.state.mutations.push({ kind: 'proposal_created', intentionId: args.intentionId, proposalId });
+      return { proposalId, deduplicated, status: 'pending_user_decision', note: 'nothing was changed; the user decides' };
     },
   }),
   tool({

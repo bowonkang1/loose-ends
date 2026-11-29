@@ -120,9 +120,13 @@ The agent, still to come in Phase 4, uses this queue through `server/src/agent/p
 | `GET /api/tasks?status&intentionId&limit&offset` | Tasks |
 | `POST /api/records` | Ingest untrusted records (one object or `{records:[...]}`, up to 50) |
 | `POST /api/demo/next-batch` | Deliver the next synthetic batch; returns `409 demo_complete` after the last one |
-| `GET /api/agent/status` | Whether the agent is enabled, provider mode, model, limits, active run |
-| `GET /api/agent/runs`, `GET /api/agent/runs/:id` | Run history: outcome, usage, estimated cost, per-record results, tool calls |
-| `GET /api/agent/events?limit` | Recent content-free agent events |
+| `GET /api/agent/status` | State (`running`, `pausing`, `idle`, `paused`, `stopped`, `blocked`), control mode and reason, blocked reason, active run progress and usage, queue counts, limits, cumulative budget and what remains |
+| `POST /api/agent/control/pause`, `/resume`, `/cancel`, `/emergency-stop` | Execution control (see [AGENT.md](AGENT.md)); resuming after an emergency stop needs `{"acknowledgeEmergencyStop": true}` |
+| `GET /api/agent/stream` | Server-Sent Events: live content-free events; `id` = audit sequence; replays after `Last-Event-ID` or `?since=` |
+| `GET /api/agent/runs`, `GET /api/agent/runs/:id` | Run history; the detail reconstructs a run: per-record results, tool calls, changes written, audit events |
+| `GET /api/agent/events?limit&since&runId` | Recent events, or the persisted audit trail in order |
+| `GET /api/proposals?status`, `GET /api/proposals/:id` | Agent proposals awaiting (or after) the user's decision |
+| `POST /api/proposals/:id/decision` | `{"decision": "approve" \| "reject", "note"?}`: the user's decision; approval re-validates and returns `409 stale_proposal` if the state changed |
 
 ```bash
 curl -s -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3001/api/demo/next-batch
@@ -141,6 +145,15 @@ When enabled, the agent wakes automatically whenever records are queued (inbox f
 2. Each record gets its own bounded tool-calling conversation, and **the model chooses** which tools to call.
 3. Every call goes through one gateway: allowlist, argument validation, trust and safety rules, budgets, cancellation and claim checks.
 4. The runtime then verifies the results deterministically and acknowledges each record individually.
+5. Before each record it retrieves existing intentions the record might relate to (word, thread and people overlap) and shows them to the model as suggestions.
+6. A run that stops for budget or time reasons continues automatically in another bounded run; cancellation, pause and emergency stop never continue on their own.
+
+```bash
+curl -s http://127.0.0.1:3001/api/agent/status
+curl -sN http://127.0.0.1:3001/api/agent/stream                       # live events (Ctrl-C to stop)
+curl -s -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3001/api/agent/control/emergency-stop
+curl -s -X POST -H 'Content-Type: application/json' -d '{"acknowledgeEmergencyStop":true}' http://127.0.0.1:3001/api/agent/control/resume
+```
 
 See [AGENT.md](AGENT.md) for the architecture and the tools.
 
@@ -174,7 +187,7 @@ The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-callin
 ## Implemented vs. planned
 
 **Implemented (each item has regression tests in `server/tests/`):**
-- SQLite schema v5:
+- SQLite schema v6:
   - nine-status intention lifecycle
   - conditional intentions (`intention_conditions`)
   - evidence links and an append-only transition history
@@ -185,6 +198,7 @@ The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-callin
   - inbox file outcomes
   - demo progress
   - agent run history
+  - execution control, audit events and change proposals (v6)
 - Integrity rules:
   - frozen migrations
   - original records are immutable
@@ -200,13 +214,14 @@ The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-callin
 - The persistent processing queue (claims, leases, bounded retries, restart recovery) and the Phase 4 agent interface (`server/src/agent/port.ts`) with a debounced agent trigger
 - **The autonomous agent:**
   - OpenAI tool-calling runtime with a mock provider for tests;
-  - 11 allowlisted tools behind one gateway;
+  - 13 allowlisted tools behind one gateway;
   - evidence and trust rules enforced in code;
   - conditional workflow with one follow-up task;
   - deterministic staleness;
   - budgets, retries, cancellation and kill switch;
   - lease checks and per-record acknowledgement after verification;
-  - run history (`agent_runs`, `agent_run_records`, `tool_events`) and content-free event traces.
+  - run history (`agent_runs`, `agent_run_records`, `tool_events`) and content-free event traces;
+  - Phase 5: budget-aware bounded continuation, deterministic context retrieval, persistent pause / cancel / emergency stop with API, SSE monitoring with an append-only audit trail, and user-decided proposals.
 - Read API for records, intentions, tasks, agent runs and events; ingestion status
 - Safety:
   - loopback-only servers
@@ -218,7 +233,7 @@ The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-callin
 - Evaluation targets for 13 scenarios plus an end-to-end demo (`evaluation/noa-lindqvist/`). These are targets only, kept separate from agent input, and are not agent results
 
 **Planned (not implemented):**
-- live monitoring (SSE) and UI/API controls for cancel and the kill switch (the runtime interface exists)
+- a monitoring UI for the Phase 5 APIs
 - an approval workflow for external actions
 - the final UI
 - Trap Pack scenarios (the project's own adversarial cases are in `evaluation/`; the official Agentware Trap Pack has not been run)

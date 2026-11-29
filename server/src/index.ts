@@ -38,7 +38,7 @@ const trigger = createAgentTrigger();
 export const agentPort = createAgentPort(db, trigger);
 
 // The agent wakes automatically whenever records are queued (inbox, API, demo).
-const agentEvents = createAgentEvents();
+const agentEvents = createAgentEvents({ db }); // persisted to the append-only audit trail
 let agent: AgentRuntime | null = null;
 if (env.AGENT_ENABLED) {
   try {
@@ -55,7 +55,9 @@ if (env.AGENT_ENABLED) {
     });
     const status = agent.status();
     console.log(`[agent] enabled: provider=${status.providerMode} model=${status.model}${status.providerMode === 'mock' ? ' (MOCK: scripted, no AI reasoning)' : ''}`);
-    if (agentPort.counts().pending > 0) trigger.notify('startup');
+    // Execution control survives restarts: a paused or stopped agent stays so until the user resumes it.
+    if (status.control.mode !== 'active') console.log(`[agent] control mode is '${status.control.mode}' (${status.control.reason ?? 'no reason'}); resume via POST /api/agent/control/resume`);
+    else if (agentPort.counts().pending > 0) trigger.notify('startup');
   } catch (err) {
     logError('agent', err);
     console.error('[agent] not started: check AGENT_PROVIDER and OPENAI_API_KEY');
@@ -99,7 +101,7 @@ async function shutdown(signal: string) {
   console.log(`[server] ${signal} received, shutting down`);
   await new Promise((resolve) => server.close(resolve));
   await inbox?.close();
-  agent?.cancel();
+  agent?.shutdown(); // unfinished records are released and resumed after the restart
   await trigger.close();
   db.close();
   process.exit(0);

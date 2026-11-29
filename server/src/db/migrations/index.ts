@@ -20,6 +20,7 @@ export const migrations: readonly Migration[] = [
   { version: 3, name: 'ingestion_queue', sql: load('./0003_ingestion_queue.sql') },
   { version: 4, name: 'agent_runs', sql: load('./0004_agent_runs.sql') },
   { version: 5, name: 'task_purpose', sql: load('./0005_task_purpose.sql') },
+  { version: 6, name: 'execution_control', sql: load('./0006_execution_control.sql') },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations.length;

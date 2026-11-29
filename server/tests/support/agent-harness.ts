@@ -65,7 +65,7 @@ export function makeAgent(db: Db, script: MockScript, overrides: Partial<Omit<Ag
   const trigger = createAgentTrigger({ debounceMs: 5 });
   const port = createAgentPort(db, trigger);
   const provider = createScriptedProvider(script);
-  const events = createAgentEvents();
+  const events = createAgentEvents({ db });
   const runtime = createAgentRuntime({
     db,
     port,

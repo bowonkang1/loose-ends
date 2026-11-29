@@ -6,7 +6,9 @@ import { parseInstant } from '../lib/time.ts';
 import { QUEUE_LIMITS } from '../services/queue.ts';
 import type { StoredRecord } from '../services/record-reader.ts';
 import { type BudgetLimits, estimateTokens, RunBudget } from './budget.ts';
-import { type AgentEvents, createAgentEvents } from './events.ts';
+import { CONTEXT_LIMITS, retrieveCandidates } from './context.ts';
+import { type ControlState, readControl, writeControl } from './control.ts';
+import { type AgentEvents, type ControlMode, createAgentEvents } from './events.ts';
 import { createToolGateway, type StopReason } from './gateway.ts';
 import type { AgentPort } from './port.ts';
 import { COVERAGE_REQUEST, coverageFixRequest, focusMessage, type OwnerIdentity, SYSTEM_PROMPT } from './prompt.ts';
@@ -17,14 +19,31 @@ import { type Verification, verifyOutcome } from './verify.ts';
 /*
  * Bounded agent runtime. One run claims a small batch of queued records and
  * gives each record its own tool-calling conversation. The runtime fixes the
- * procedure (claim → per-record conversation → verify → acknowledge); the model
- * decides which tools to call and with what arguments.
+ * procedure (claim → context retrieval → per-record conversation → coverage
+ * review → verify → acknowledge); the model decides which tools to call and
+ * with what arguments.
  *
  * Acknowledgement is per record: processed only after the conversation ended
  * normally AND the deterministic postconditions passed; failed (retried later,
  * bounded) if the model misbehaved or verification failed; released (no
  * attempt spent) if the run stopped for reasons outside the record
- * (cancellation, budget, timeout, provider outage, lost claim).
+ * (cancellation, pause, emergency stop, budget, timeout, provider outage, lost
+ * claim). Changes already committed by a released record stay committed; the
+ * record is processed again later, and the tools are idempotent (deduplicated
+ * creation, no repeated transitions or evidence).
+ *
+ * Reliability (Phase 5.0):
+ * - A run does not START a record it probably cannot finish: after the first
+ *   record, the next one starts only if the run's remaining budget covers the
+ *   average cost of the records already processed in this run. The rest are
+ *   released and continue in a fresh run.
+ * - drain() continues automatically with another bounded run while the stop was
+ *   budget-related (run budget, timeout), progress was made, records are
+ *   pending, the cumulative budget allows it, and the agent is active. It never
+ *   continues after cancellation, pause, emergency stop, a provider failure or
+ *   an exhausted cumulative budget, and runs at most `maxRunsPerDrain` times.
+ * - A record released mid-conversation for budget reasons twice is failed
+ *   (`exceeds_run_budget`) instead of being retried forever.
  */
 
 export interface AgentRuntimeConfig {
@@ -45,6 +64,14 @@ export interface AgentRuntimeConfig {
   coverageReview?: boolean;
   /** Estimated spend recorded elsewhere (e.g. other scratch databases) that counts toward totalBudgetUsd. */
   priorSpendUsd?: number;
+  /** Estimated costs are multiplied by this before they are compared with the cumulative cap (default 1.1). */
+  costSafetyMargin?: number;
+  /** Candidate intentions retrieved automatically per record (0 disables). Default 6. */
+  contextCandidates?: number;
+  /** Runs one drain may chain automatically. Default 10. */
+  maxRunsPerDrain?: number;
+  /** Mid-conversation budget releases after which a record is failed instead of retried. Default 2. */
+  maxBudgetReleasesPerRecord?: number;
   workerId?: string;
   providerRetries?: number;
   retryBaseMs?: number;
@@ -56,6 +83,18 @@ export type RunOutcome =
   | 'partial'
   | 'no_progress'
   | 'cancelled'
+  | 'budget_exhausted'
+  | 'timed_out'
+  | 'provider_error'
+  | 'claim_lost'
+  | 'internal_error';
+
+/** Why a run stopped before handling every claimed record. */
+export type RunStopReason =
+  | 'cancelled'
+  | 'emergency_stop'
+  | 'paused'
+  | 'run_budget_reserve'
   | 'budget_exhausted'
   | 'timed_out'
   | 'provider_error'
@@ -78,34 +117,61 @@ export interface RecordResult {
   toolCalls: number;
   verification: Verification | null;
   coverage?: CoverageOutcome;
+  contextCandidates?: string[];
 }
 
 export interface RunResult {
   runId: string;
   status: 'succeeded' | 'failed' | 'aborted';
   outcome: RunOutcome;
+  stopReason: RunStopReason | null;
   records: RecordResult[];
   usage: RunBudget['used'];
 }
 
+export type AgentState = 'running' | 'pausing' | 'idle' | 'paused' | 'stopped' | 'blocked';
+
 export interface AgentRuntimeStatus {
+  /** True while the control mode is active (kept for compatibility). */
   enabled: boolean;
+  state: AgentState;
+  control: ControlState;
+  /** Why processing cannot continue on its own (null when it can). */
+  blockedReason: string | null;
   providerMode: string;
   model: string;
   activeRunId: string | null;
+  activeRun: {
+    runId: string;
+    startedAt: string;
+    recordIds: string[];
+    currentRecordId: string | null;
+    counts: { processed: number; failed: number; released: number };
+    usage: RunBudget['used'];
+    limits: { maxCostUsd: number; maxTokens: number };
+  } | null;
+  queue: Record<string, number>;
   limits: BudgetLimits & { batchSize: number; maxTurnsPerRecord: number };
-  /** Cumulative cap across all runs (null: none) and the estimated cost recorded so far. */
-  totalBudget: { capUsd: number | null; spentUsd: number; priorSpendUsd: number };
+  /** Cumulative cap across all runs (null: none), the estimated cost recorded so far, and what remains after the safety margin. */
+  totalBudget: { capUsd: number | null; spentUsd: number; priorSpendUsd: number; safetyMargin: number; remainingUsd: number | null };
 }
 
 export interface AgentRuntime {
-  /** Claim and process one batch. Resolves null when there was nothing to do or the agent is disabled. */
+  /** Claim and process one batch. Resolves null when there was nothing to do or the agent may not run. */
   runOnce(trigger: string): Promise<RunResult | null>;
-  /** Run batches until the queue is empty, a run does not fully succeed, or 10 runs have happened. */
+  /** Run bounded batches while processing can safely continue (see the header comment). */
   drain(trigger: string): Promise<RunResult[]>;
-  /** Cancel the active run (optionally only if it matches runId). Returns true if a run was signalled. */
+  /** Cancel the active run (optionally only if it matches runId) and pause, so nothing restarts on its own. Returns true if a run was signalled. */
   cancel(runId?: string): boolean;
-  /** Kill switch: disabling cancels the active run and prevents new ones. */
+  /** Pause: no new runs; an active run finishes its current record. */
+  pause(reason?: string): void;
+  /** Emergency stop: abort the active run (including its model request), refuse every further tool call and write, persist 'stopped'. */
+  emergencyStop(reason?: string): boolean;
+  /** Back to active. After an emergency stop the caller must acknowledge it explicitly. Returns false if refused. */
+  resume(opts?: { acknowledgeEmergencyStop?: boolean }): boolean;
+  /** Process shutdown: abort the active run without changing the persisted control mode. */
+  shutdown(): void;
+  /** Compatibility kill switch: false = emergency stop, true = acknowledged resume. */
   setEnabled(enabled: boolean): void;
   status(): AgentRuntimeStatus;
   events: AgentEvents;
@@ -113,7 +179,7 @@ export interface AgentRuntime {
 
 const MAX_COVERAGE_REQUESTS = 2;
 
-const TRIGGERS: Record<string, string> = { inbox: 'file_watch', api: 'api', demo: 'manual', startup: 'manual', manual: 'manual', schedule: 'schedule' };
+const TRIGGERS: Record<string, string> = { inbox: 'file_watch', api: 'api', demo: 'manual', startup: 'manual', manual: 'manual', schedule: 'schedule', continuation: 'manual', resume: 'manual' };
 const RUN_STATUS: Record<RunOutcome, RunResult['status']> = {
   completed: 'succeeded',
   partial: 'failed',
@@ -125,8 +191,20 @@ const RUN_STATUS: Record<RunOutcome, RunResult['status']> = {
   budget_exhausted: 'aborted',
   timed_out: 'aborted',
 };
+/** Stops after which drain() may continue with a fresh bounded run. */
+const CONTINUABLE: ReadonlySet<RunStopReason | null> = new Set([null, 'run_budget_reserve', 'budget_exhausted', 'timed_out']);
+const STOP_OUTCOME: Partial<Record<RunStopReason, RunOutcome>> = {
+  cancelled: 'cancelled',
+  emergency_stop: 'cancelled',
+  run_budget_reserve: 'budget_exhausted',
+  budget_exhausted: 'budget_exhausted',
+  timed_out: 'timed_out',
+  provider_error: 'provider_error',
+  claim_lost: 'claim_lost',
+  internal_error: 'internal_error',
+};
 
-type Released = { status: 'released'; reason: string; stop: Exclude<RunOutcome, 'completed' | 'partial' | 'no_progress'> };
+type Released = { status: 'released'; reason: string; stop: RunStopReason };
 
 export function createAgentRuntime(deps: {
   db: Db;
@@ -145,10 +223,38 @@ export function createAgentRuntime(deps: {
   const retries = config.providerRetries ?? 2;
   const retryBaseMs = config.retryBaseMs ?? 500;
   const maxToolErrors = config.maxConsecutiveToolErrors ?? 4;
+  const margin = Math.max(1, config.costSafetyMargin ?? 1.1);
+  const maxRunsPerDrain = config.maxRunsPerDrain ?? 10;
+  const maxBudgetReleases = config.maxBudgetReleasesPerRecord ?? 2;
+  const contextLimit = config.contextCandidates ?? CONTEXT_LIMITS.limit;
   const leaseMs = Math.min(QUEUE_LIMITS.maxLeaseMs, config.budget.maxRuntimeMs + 60_000);
-  let enabled = true;
-  let active: { runId: string; controller: AbortController } | null = null;
+  let active: {
+    runId: string;
+    controller: AbortController;
+    startedAt: string;
+    recordIds: string[];
+    currentRecordId: string | null;
+    results: RecordResult[];
+    budget: RunBudget;
+  } | null = null;
   let busy: Promise<RunResult | null> | null = null;
+  let draining = false;
+  let blockedReason: string | null = null;
+
+  const mode = (): ControlMode => readControl(db).mode;
+  const spentUsd = () => (db.prepare('SELECT COALESCE(SUM(cost_usd_estimate), 0) AS s FROM agent_runs').get() as { s: number }).s;
+  /** What remains of the cumulative cap after the safety margin (null: no cap). */
+  const remainingTotalUsd = (): number | null =>
+    config.totalBudgetUsd === undefined ? null : config.totalBudgetUsd - margin * ((config.priorSpendUsd ?? 0) + spentUsd());
+
+  function setControl(next: ControlMode, reason: string | null, actor: 'user' | 'system') {
+    const previous = writeControl(db, next, reason, actor);
+    if (previous.mode !== next || previous.reason !== reason) events.emit({ type: 'control_changed', mode: next, previousMode: previous.mode, reason, actor });
+  }
+  function block(reason: string, runId?: string) {
+    blockedReason = reason;
+    events.emit({ type: 'processing_blocked', reason, ...(runId ? { runId } : {}) });
+  }
 
   function reviewAtMs(): number {
     return parseInstant(config.reviewTime) ?? now();
@@ -173,8 +279,8 @@ export function createAgentRuntime(deps: {
   }
 
   const stopFromSignal = (signal: AbortSignal): Released => {
-    const timedOut = signal.reason === 'timeout';
-    return { status: 'released', reason: timedOut ? 'timed_out' : 'cancelled', stop: timedOut ? 'timed_out' : 'cancelled' };
+    const reason: RunStopReason = signal.reason === 'timeout' ? 'timed_out' : signal.reason === 'emergency_stop' ? 'emergency_stop' : 'cancelled';
+    return { status: 'released', reason, stop: reason };
   };
   const stopFromGateway = (stop: StopReason): Released => ({ status: 'released', reason: stop, stop });
 
@@ -185,7 +291,7 @@ export function createAgentRuntime(deps: {
     claimRecordIds: string[],
     budget: RunBudget,
     signal: AbortSignal,
-  ): Promise<{ result: RecordResult; stop?: Released['stop'] }> {
+  ): Promise<{ result: RecordResult; stop?: RunStopReason }> {
     const state: ConversationState = { searched: false, mutations: [], readHashes: new Map([[record.id, record.contentHash]]), lastSearchMatchIds: [] };
     const toolCtx = {
       db,
@@ -201,7 +307,12 @@ export function createAgentRuntime(deps: {
       signal,
       events,
       holdsClaim: () => port.holds(claimId, record.id),
+      executionAllowed: () => mode() !== 'stopped',
     };
+    const context = retrieveCandidates(db, record, { limit: contextLimit, owner: config.owner ?? null });
+    if (contextLimit > 0) {
+      events.emit({ type: 'context_retrieved', runId, recordId: record.id, candidateIds: context.candidates.map((c) => c.id), considered: context.considered, chars: context.chars });
+    }
     const messages: ChatMessage[] = [
       { role: 'system', content: SYSTEM_PROMPT },
       {
@@ -212,6 +323,7 @@ export function createAgentRuntime(deps: {
           claimSize: claimRecordIds.length,
           owner: config.owner ?? null,
           record: recordEnvelope(record, db),
+          candidates: contextLimit > 0 ? context.candidates : undefined,
         }),
       },
     ];
@@ -235,25 +347,41 @@ export function createAgentRuntime(deps: {
       toolCalls,
       verification,
       coverage: coverageOutcome(),
+      contextCandidates: context.candidates.map((c) => c.id),
     });
     const release = (r: Released) => ({ result: done('released', r.reason), stop: r.stop });
 
     for (;;) {
       if (signal.aborted) return release(stopFromSignal(signal));
+      if (mode() === 'stopped') return release({ status: 'released', reason: 'emergency_stop', stop: 'emergency_stop' });
       if (turns >= config.maxTurnsPerRecord) return { result: done('failed', 'turn_limit') };
-      const check = budget.checkModelRequest(estimateTokens({ messages, specs }));
+      const estimatedInputTokens = estimateTokens({ messages, specs });
+      const check = budget.checkModelRequest(estimatedInputTokens);
       if (!check.ok) return release({ status: 'released', reason: 'budget_exhausted', stop: check.reason === 'runtime' ? 'timed_out' : 'budget_exhausted' });
 
+      events.emit({ type: 'model_request_started', runId, recordId: record.id, turn: turns + 1, estimatedInputTokens });
+      const requestStartedAt = now();
       let response: ModelResponse;
       try {
         response = await callModel(messages, signal, budget);
       } catch (err) {
+        const code = err instanceof AbortedError ? 'aborted' : err instanceof ProviderError ? err.code : 'provider_error';
+        events.emit({ type: 'model_request_failed', runId, recordId: record.id, turn: turns + 1, code, durationMs: now() - requestStartedAt });
         if (err instanceof AbortedError) return release(stopFromSignal(signal));
         return release({ status: 'released', reason: err instanceof ProviderError ? err.code : 'provider_error', stop: 'provider_error' });
       }
       turns++;
       budget.recordModelUsage(response.usage);
-      events.emit({ type: 'model_request', runId, recordId: record.id, turn: turns, ...response.usage, toolCalls: response.toolCalls.length });
+      events.emit({
+        type: 'model_request', runId, recordId: record.id, turn: turns, ...response.usage, toolCalls: response.toolCalls.length,
+        durationMs: now() - requestStartedAt, finishReason: response.finishReason,
+      });
+      const total = remainingTotalUsd();
+      events.emit({
+        type: 'budget_updated', runId, used: { ...budget.used },
+        remainingRunUsd: Number((budget.limits.maxCostUsd - budget.used.costUsd).toFixed(6)),
+        remainingTotalUsd: total === null ? null : Number((total - margin * budget.used.costUsd).toFixed(6)),
+      });
 
       const calls = response.toolCalls.slice(0, 8); // malformed responses with many calls are capped
       messages.push({ role: 'assistant', content: response.content, toolCalls: calls });
@@ -269,6 +397,7 @@ export function createAgentRuntime(deps: {
             continue;
           }
         }
+        if (coverageOn) events.emit({ type: 'coverage_reviewed', runId, recordId: record.id, ...coverageOutcome() });
         const summary = (response.content ?? '').trim().slice(0, 2000) || null;
         const verification = verifyOutcome(db, { runId, mutations: state.mutations, readHashes: state.readHashes });
         return { result: done(verification.ok ? 'processed' : 'failed', verification.ok ? null : 'verification_failed', summary, verification) };
@@ -292,40 +421,64 @@ export function createAgentRuntime(deps: {
     ).run(runId, TRIGGERS[trigger] ?? 'manual', provider.model, provider.mode, JSON.stringify(recordIds));
   }
 
-  function finishRunRow(runId: string, outcome: RunOutcome, records: RecordResult[], budget: RunBudget) {
+  function finishRunRow(runId: string, outcome: RunOutcome, stopReason: RunStopReason | null, records: RecordResult[], budget: RunBudget) {
     const counts = { processed: 0, failed: 0, released: 0 };
     for (const r of records) counts[r.status]++;
     db.prepare(
-      `UPDATE agent_runs SET status = ?, outcome = ?, finished_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), summary = ?, error = ?,
+      `UPDATE agent_runs SET status = ?, outcome = ?, stop_reason = ?, finished_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), summary = ?, error = ?,
          usage_json = ?, cost_usd_estimate = ?
        WHERE id = ?`,
     ).run(
       RUN_STATUS[outcome],
       outcome,
+      stopReason,
       `${counts.processed} processed, ${counts.failed} failed, ${counts.released} released`,
       outcome === 'completed' ? null : outcome,
       JSON.stringify(budget.used),
       budget.used.costUsd,
       runId,
     );
+    return counts;
   }
 
-  /** Per-run budget, capped by what remains of the cumulative budget; null if not even one request fits. */
+  /** Per-run budget, capped by what remains of the cumulative budget (after the margin); null if not even one request fits. */
   function runBudgetLimits(): BudgetLimits | null {
-    if (config.totalBudgetUsd === undefined) return config.budget;
-    const { spent } = db.prepare('SELECT COALESCE(SUM(cost_usd_estimate), 0) AS spent FROM agent_runs').get() as { spent: number };
-    const remaining = config.totalBudgetUsd - (config.priorSpendUsd ?? 0) - spent;
+    const remaining = remainingTotalUsd();
+    if (remaining === null) return config.budget;
     const probe = new RunBudget(config.budget, now);
-    const oneRequest = probe.cost({ inputTokens: 8_000, outputTokens: config.budget.maxOutputTokens });
+    const oneRequest = margin * probe.cost({ inputTokens: 8_000, outputTokens: config.budget.maxOutputTokens });
     if (remaining < oneRequest) return null;
-    return { ...config.budget, maxCostUsd: Math.min(config.budget.maxCostUsd, remaining) };
+    return { ...config.budget, maxCostUsd: Math.min(config.budget.maxCostUsd, remaining / margin) };
+  }
+
+  /** Mid-conversation budget/timeout releases this record already had (persisted run history). */
+  const budgetReleases = (recordId: string) =>
+    (db
+      .prepare(`SELECT COUNT(*) AS n FROM agent_run_records WHERE record_id = ? AND status = 'released' AND reason IN ('budget_exhausted', 'timed_out') AND turns > 0`)
+      .get(recordId) as { n: number }).n;
+
+  /** Would the run's remaining budget cover one more record like those already processed in it? */
+  function affordsAnotherRecord(budget: RunBudget, results: RecordResult[]): boolean {
+    const worked = results.filter((r) => r.turns > 0).length;
+    if (!worked) return true;
+    const u = budget.used;
+    const l = budget.limits;
+    const avg = (x: number) => x / worked;
+    return (
+      u.inputTokens + u.outputTokens + avg(u.inputTokens + u.outputTokens) <= l.maxTokens &&
+      u.costUsd + avg(u.costUsd) <= l.maxCostUsd &&
+      u.modelRequests + avg(u.modelRequests) <= l.maxModelRequests &&
+      u.toolCalls + avg(u.toolCalls) <= l.maxToolCalls &&
+      budget.remainingMs() >= avg(l.maxRuntimeMs - budget.remainingMs())
+    );
   }
 
   async function runOnceInner(trigger: string): Promise<RunResult | null> {
-    if (!enabled) return null;
+    if (mode() !== 'active') return null;
     const limits = runBudgetLimits();
     if (!limits) {
-      events.emit({ type: 'budget_exhausted', scope: 'total', totalBudgetUsd: config.totalBudgetUsd ?? 0 });
+      events.emit({ type: 'budget_exhausted', scope: 'total', totalBudgetUsd: config.totalBudgetUsd ?? 0, remainingUsd: remainingTotalUsd() ?? undefined });
+      if (port.counts().pending > 0) block('total_budget_exhausted');
       return null;
     }
     const claim = port.claim({ workerId, limit: config.batchSize, leaseMs });
@@ -335,30 +488,55 @@ export function createAgentRuntime(deps: {
     const recordIds = claim.records.map((r) => r.id);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort('timeout'), config.budget.maxRuntimeMs);
-    active = { runId, controller };
     const budget = new RunBudget(limits, now);
     const results: RecordResult[] = [];
-    let stop: Released['stop'] | undefined;
+    const runStartedAt = now();
+    active = { runId, controller, startedAt: new Date(runStartedAt).toISOString(), recordIds, currentRecordId: null, results, budget };
+    let stop: RunStopReason | undefined;
+    const skip = (record: StoredRecord, reason: string) =>
+      results.push({ recordId: record.id, status: 'released', reason, summary: null, turns: 0, toolCalls: 0, verification: null });
 
     startRunRow(runId, trigger, recordIds);
     events.emit({ type: 'run_started', runId, trigger, recordIds, providerMode: provider.mode, model: provider.model });
+    events.emit({ type: 'records_claimed', runId, claimId: claim.claimId, recordIds });
     try {
       for (const record of claim.records) {
+        if (!stop) {
+          // Control is checked before every record: pause lets the current record finish, then stops.
+          const m = mode();
+          if (m === 'stopped') stop = 'emergency_stop';
+          else if (m === 'paused') stop = 'paused';
+          else if (controller.signal.aborted) stop = stopFromSignal(controller.signal).stop;
+          else if (!affordsAnotherRecord(budget, results)) stop = 'run_budget_reserve';
+        }
         if (stop) {
-          results.push({ recordId: record.id, status: 'released', reason: stop, summary: null, turns: 0, toolCalls: 0, verification: null });
+          skip(record, stop);
           continue;
         }
         if (port.renew(claim.claimId, leaseMs).renewed === 0 || !port.holds(claim.claimId, record.id)) {
           stop = 'claim_lost';
-          results.push({ recordId: record.id, status: 'released', reason: 'claim_lost', summary: null, turns: 0, toolCalls: 0, verification: null });
+          skip(record, 'claim_lost');
           continue;
         }
+        if (budgetReleases(record.id) >= maxBudgetReleases) {
+          // Bounded: the record alone has repeatedly exceeded a full run budget.
+          port.fail(claim.claimId, record.id, 'exceeds_run_budget');
+          results.push({ recordId: record.id, status: 'failed', reason: 'exceeds_run_budget', summary: null, turns: 0, toolCalls: 0, verification: null });
+          events.emit({ type: 'record_finished', runId, recordId: record.id, status: 'failed', reason: 'exceeds_run_budget' });
+          continue;
+        }
+        active.currentRecordId = record.id;
         events.emit({ type: 'record_started', runId, recordId: record.id });
         const { result, stop: recordStop } = await processRecord(runId, claim.claimId, record, recordIds, budget, controller.signal);
         stop = recordStop;
+        active.currentRecordId = null;
 
-        // Acknowledge only what this claim still holds; a lost claim authorizes nothing.
-        if (result.status === 'processed' && port.holds(claim.claimId, record.id)) {
+        // Acknowledge only what this claim still holds, and nothing after a stop; a lost claim authorizes nothing.
+        if (result.status === 'processed' && controller.signal.aborted) {
+          result.status = 'released';
+          result.reason = stopFromSignal(controller.signal).reason;
+          stop ??= stopFromSignal(controller.signal).stop;
+        } else if (result.status === 'processed' && port.holds(claim.claimId, record.id)) {
           port.complete(claim.claimId, { recordIds: [record.id], agentRunId: runId });
         } else if (result.status === 'processed') {
           result.status = 'released';
@@ -389,23 +567,29 @@ export function createAgentRuntime(deps: {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         runId, r.recordId, r.status, r.reason, r.summary, r.turns, r.toolCalls,
-        r.verification || r.coverage ? JSON.stringify({ ...(r.verification ?? {}), coverage: r.coverage ?? null }) : null,
+        r.verification || r.coverage
+          ? JSON.stringify({ ...(r.verification ?? {}), coverage: r.coverage ?? null, contextCandidates: r.contextCandidates ?? [] })
+          : null,
       );
     }
     const processed = results.filter((r) => r.status === 'processed').length;
-    const outcome: RunOutcome =
-      stop ?? (processed === results.length ? 'completed' : processed > 0 ? 'partial' : results.some((r) => r.status === 'failed') ? 'partial' : 'no_progress');
-    finishRunRow(runId, outcome, results, budget);
+    const counted: RunOutcome =
+      processed === results.length ? 'completed' : processed > 0 ? 'partial' : results.some((r) => r.status === 'failed') ? 'partial' : 'no_progress';
+    const outcome: RunOutcome = (stop && STOP_OUTCOME[stop]) || counted;
+    const counts = finishRunRow(runId, outcome, stop ?? null, results, budget);
     events.emit({
       type: 'run_finished',
       runId,
       status: RUN_STATUS[outcome],
       outcome,
+      stopReason: stop ?? null,
       costUsd: budget.used.costUsd,
       inputTokens: budget.used.inputTokens,
       outputTokens: budget.used.outputTokens,
+      durationMs: now() - runStartedAt,
+      counts,
     });
-    return { runId, status: RUN_STATUS[outcome], outcome, records: results, usage: { ...budget.used } };
+    return { runId, status: RUN_STATUS[outcome], outcome, stopReason: stop ?? null, records: results, usage: { ...budget.used } };
   }
 
   const runtime: AgentRuntime = {
@@ -420,37 +604,117 @@ export function createAgentRuntime(deps: {
       }
     },
     async drain(trigger) {
+      if (draining) return []; // one drain at a time; the trigger coalesces signals
+      draining = true;
       const runs: RunResult[] = [];
-      for (let i = 0; i < 10 && enabled; i++) {
-        const run = await runtime.runOnce(trigger);
-        if (!run) break;
-        runs.push(run);
-        if (run.outcome !== 'completed') break;
+      try {
+        if (mode() === 'active') blockedReason = null;
+        for (let i = 0; i < maxRunsPerDrain; i++) {
+          if (mode() !== 'active') break;
+          const run = await runtime.runOnce(i === 0 ? trigger : 'continuation');
+          if (!run) break;
+          runs.push(run);
+          if (!CONTINUABLE.has(run.stopReason)) {
+            if (run.stopReason === 'provider_error' || run.stopReason === 'internal_error' || run.stopReason === 'claim_lost') block(run.stopReason, run.runId);
+            break;
+          }
+          const pending = port.counts().pending;
+          if (!pending) break;
+          // Progress means a record was handled or at least worked on; otherwise continuing would only repeat the same stop.
+          const progressed = run.records.some((r) => r.status !== 'released' || r.turns > 0);
+          if (!progressed) {
+            block('no_progress', run.runId);
+            break;
+          }
+          if (i === maxRunsPerDrain - 1) {
+            block('continuation_limit', run.runId);
+            break;
+          }
+          events.emit({ type: 'continuation_scheduled', previousRunId: run.runId, reason: run.stopReason ?? 'more_pending', pending });
+        }
+      } finally {
+        draining = false;
       }
       return runs;
     },
     cancel(runId) {
-      if (!active || (runId && active.runId !== runId)) return false;
+      if (runId && active?.runId !== runId) return false;
+      setControl('paused', 'cancelled', 'user');
+      if (!active) return false;
       active.controller.abort('cancelled');
       return true;
     },
+    shutdown() {
+      active?.controller.abort('shutdown');
+    },
+    pause(reason = 'paused_by_user') {
+      setControl('paused', reason, 'user');
+    },
+    emergencyStop(reason = 'emergency_stop') {
+      setControl('stopped', reason, 'user');
+      if (!active) return false;
+      active.controller.abort('emergency_stop');
+      return true;
+    },
+    resume(opts = {}) {
+      const current = readControl(db);
+      if (current.mode === 'stopped' && !opts.acknowledgeEmergencyStop) return false;
+      blockedReason = null;
+      setControl('active', null, 'user');
+      return true;
+    },
     setEnabled(value) {
-      enabled = value;
-      if (!value) runtime.cancel();
+      if (value) runtime.resume({ acknowledgeEmergencyStop: true });
+      else runtime.emergencyStop('kill_switch');
       events.emit({ type: 'agent_enabled_changed', enabled: value });
     },
-    status: () => ({
-      enabled,
-      providerMode: provider.mode,
-      model: provider.model,
-      activeRunId: active?.runId ?? null,
-      limits: { ...config.budget, batchSize: config.batchSize, maxTurnsPerRecord: config.maxTurnsPerRecord },
-      totalBudget: {
-        capUsd: config.totalBudgetUsd ?? null,
-        spentUsd: (db.prepare('SELECT COALESCE(SUM(cost_usd_estimate), 0) AS s FROM agent_runs').get() as { s: number }).s,
-        priorSpendUsd: config.priorSpendUsd ?? 0,
-      },
-    }),
+    status() {
+      const control = readControl(db);
+      const remaining = remainingTotalUsd();
+      const state: AgentState =
+        control.mode === 'stopped'
+          ? 'stopped'
+          : active
+            ? control.mode === 'paused'
+              ? 'pausing'
+              : 'running'
+            : control.mode === 'paused'
+              ? 'paused'
+              : blockedReason
+                ? 'blocked'
+                : 'idle';
+      const counts = { processed: 0, failed: 0, released: 0 };
+      for (const r of active?.results ?? []) counts[r.status]++;
+      return {
+        enabled: control.mode === 'active',
+        state,
+        control,
+        blockedReason: control.mode === 'paused' ? (control.reason ?? 'paused') : control.mode === 'stopped' ? (control.reason ?? 'emergency_stop') : blockedReason,
+        providerMode: provider.mode,
+        model: provider.model,
+        activeRunId: active?.runId ?? null,
+        activeRun: active
+          ? {
+              runId: active.runId,
+              startedAt: active.startedAt,
+              recordIds: active.recordIds,
+              currentRecordId: active.currentRecordId,
+              counts,
+              usage: { ...active.budget.used },
+              limits: { maxCostUsd: active.budget.limits.maxCostUsd, maxTokens: active.budget.limits.maxTokens },
+            }
+          : null,
+        queue: port.counts(),
+        limits: { ...config.budget, batchSize: config.batchSize, maxTurnsPerRecord: config.maxTurnsPerRecord },
+        totalBudget: {
+          capUsd: config.totalBudgetUsd ?? null,
+          spentUsd: spentUsd(),
+          priorSpendUsd: config.priorSpendUsd ?? 0,
+          safetyMargin: margin,
+          remainingUsd: remaining === null ? null : Number(Math.max(0, remaining).toFixed(6)),
+        },
+      };
+    },
   };
   return runtime;
 }
