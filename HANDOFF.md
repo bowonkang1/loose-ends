@@ -42,9 +42,10 @@ record sources ─► ingestion pipeline ─► SQLite (records + queue) ─► 
 | 4.7 | Atomic ready + follow-up task, decided by the model and guaranteed by the code |
 | 4.8 | Coverage review (`submit_coverage`); stricter `create_intention` contract; budget carry-over across databases; three new datasets |
 | 5.5 | Real-model validation of Phase 5 (one run per dataset; no code changes) |
+| 5.6 | Semantic-safety rules in `update_intention` (`statedAs` for conditions, completed is final, replacement must be evidenced), prompt clarifications, product positioning. Not yet validated with a real model |
 | 5 | Budget-aware bounded continuation; deterministic context retrieval; persistent pause / cancel / emergency stop with API; SSE monitoring and an append-only audit trail; user-decided proposals (`propose_change`) |
 
-Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion), `b135e15` (agent through 4.7), `8592273` (Phase 4.8), `06c895f` (Phase 5), then the Phase 5.5 results ("test: document real-model reliability and context retrieval evaluation").
+Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion), `b135e15` (agent through 4.7), `8592273` (Phase 4.8), `06c895f` (Phase 5), then the Phase 5.5 results (`2dfd429`). Phase 5.6: "feat: strengthen semantic safety and refine commitment tracking scope".
 
 ## Important files
 - `server/src/agent/`:
@@ -61,7 +62,7 @@ Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion
 - `server/src/routes/agent.ts` (status, control, stream, audit), `routes/proposals.ts`.
 - `server/src/sources/`: `synthetic.ts` (trusted, labeled simulated), `inbox.ts`, `external.ts` (untrusted input).
 - `server/src/db/migrations/0001`–`0006`: frozen once committed; add new files rather than editing them.
-- `server/tests/`: 355 tests. `support/score-run.ts` is the evaluation-only scorer.
+- `server/tests/`: 369 tests. `support/score-run.ts` is the evaluation-only scorer.
 - `fixtures/synthetic/<dataset>/`: the agent-visible input.
 - `evaluation/<dataset>/expected-outcomes.json`: never read by production code.
 - `evaluation/runs/`: sanitized real-run results.
@@ -153,6 +154,7 @@ What these runs show:
 - **Causality:** there was no retrieval-off comparison, so no improvement can be attributed to retrieval alone. Details are in `PHASE_5_5_REPORT.md`.
 
 ## Known limitations
+- Natural-language interpretation is probabilistic: the agent can make semantic mistakes even when every structural safeguard passes. Since Phase 5.6, some declarations (such as `statedAs` for conditions) are required, but they are the model's own and can't be verified by code.
 - Precision on wishes and deferrals has been the weakest point.
 - Multi-item records were often handled only partly. Phase 4.8 adds the coverage review, but the model can still mark items "no action" wrongly; the code can only check consistency.
 - The model often fails to link new evidence (approvals, confirmations by others) to the right existing intention. Phase 5 adds deterministic candidate retrieval for this; its effect is unmeasured, and lexical retrieval misses paraphrases.
@@ -171,11 +173,7 @@ What these runs show:
 - **Out of scope:** claims to understand a person's private thoughts or emotions. Wishes, hesitations and moods are not intentions.
 
 **Pending phases:**
-- **Phase 5.6 — focused semantic safety and product scope refinement (narrow, not a redesign).** Candidate topics, from `PHASE_5_5_REPORT.md` §9:
-  - deadlines must not become prerequisites;
-  - hesitant or uncertain statements must not fulfil conditions;
-  - replacement plans should supersede, not reaffirm;
-  - a new commitment in an existing thread must not merge into a related, completed intention.
+- **Phase 5.6 — done:** focused semantic safety and product scope (see `PHASE_5_6_REPORT.md`). Its effect on accuracy is unmeasured; a short real-model run (benchmark + `aiko-tanaka`) would measure it if budget is approved.
 - **Phase 6 — sponsor integration** (Treg, Graphify), subject to actual feasibility.
 - **Phase 7 — complete product UI and backend integration**, on the Phase 5 APIs (`PHASE_5_REPORT.md` §15).
 - **Phase 8 — final evaluation:** the reserved datasets (`devika-rao`, `gabriel-mendes`), the official Trap Pack, and final safety validation. Budget enough for every dataset to finish (about $0.45–0.90 each).

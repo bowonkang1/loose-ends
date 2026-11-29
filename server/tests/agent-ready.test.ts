@@ -47,7 +47,7 @@ async function once(calls: (focusId: string) => ReturnType<typeof call>[]) {
 const ready = (intentionId: string, conditionId: string, focusId: string, transition: Record<string, unknown>) =>
   call('update_intention', {
     intentionId, expectedStatus: 'waiting', reason: 'permit approved',
-    evidence: [{ recordId: focusId, relation: 'condition_met', excerpt: 'permit has been approved', conditionId }],
+    evidence: [{ recordId: focusId, relation: 'condition_met', statedAs: 'reported_fact', excerpt: 'permit has been approved', conditionId }],
     transition: { toStatus: 'ready', basedOnEvidenceIndex: 0, ...transition },
   });
 

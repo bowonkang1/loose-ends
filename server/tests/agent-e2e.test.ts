@@ -55,7 +55,7 @@ describe('inbox → trigger → claim → model tools → gateway → database �
         return 'Created a conditional intention (waiting).';
       }
       if (text.includes('records are attached')) {
-        if (v.turn === 2) return [call('update_intention', { intentionId: match.id, expectedStatus: 'waiting', reason: 'records arrived', evidence: [{ recordId: v.focusId, relation: 'condition_met', excerpt: 'vaccination records are attached', conditionId: match.conditions[0].id }], transition: { toStatus: 'ready', basedOnEvidenceIndex: 0, nextAction: { title: "Call the clinic to book Biscuit's appointment", supportRecordId: originRecord, supportExcerpt: "I'll book Biscuit's vet appointment" } } })];
+        if (v.turn === 2) return [call('update_intention', { intentionId: match.id, expectedStatus: 'waiting', reason: 'records arrived', evidence: [{ recordId: v.focusId, relation: 'condition_met', statedAs: 'reported_fact', excerpt: 'vaccination records are attached', conditionId: match.conditions[0].id }], transition: { toStatus: 'ready', basedOnEvidenceIndex: 0, nextAction: { title: "Call the clinic to book Biscuit's appointment", supportRecordId: originRecord, supportExcerpt: "I'll book Biscuit's vet appointment" } } })];
         // A redundant explicit request is deduplicated: the ready transition already created the task.
         if (v.turn === 3) return [call('create_followup_task', { intentionId: match.id, title: "Call the clinic to book Biscuit's appointment", basedOnRecordId: v.focusId, reason: 'prerequisite met' })];
         if (v.turn === 4) return [call('verify_result', {})];

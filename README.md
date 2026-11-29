@@ -1,9 +1,11 @@
 # loose-ends
-An autonomous agent that discovers forgotten commitments, tracks changing intentions, and reconciles unfinished plans with new evidence.
+An autonomous agent that reconnects forgotten commitments, changed plans, and conditional intentions with new evidence — without turning every thought into a task.
 
 > "Not everything unfinished needs to be finished."
 
-Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 4.** Records are ingested automatically, and an evidence-based tool-calling agent (OpenAI, or a labeled mock for tests) reconciles them with the person's intentions. Real-model trials on the synthetic benchmark (initial–b02):
+Loose Ends interprets what records explicitly state: commitments, plans, conditions and evidence that they changed. It does not claim to understand private thoughts, emotions or a person's true priorities. Wishes, tentative ideas and hesitation are not turned into obligations. Interpretation is done by a language model and remains probabilistic: the system can make semantic mistakes even when every structural safeguard passes.
+
+Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 5.6.** Records are ingested automatically, and an evidence-based tool-calling agent (OpenAI, or a labeled mock for tests) reconciles them with the person's intentions. Real-model trials on the synthetic benchmark (initial–b02):
 - **Phase 4.5:** recall 4/12, precision 4/4.
 - **Phase 4.6 final run:** recall 12/12 and every status and transition correct, but precision 12/15 (a wish, a chore and a deferral became intentions) and the expected follow-up task was not created.
 - **Phase 4.7 (frozen code):**
@@ -13,6 +15,11 @@ Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 4.**
 - **Phase 4.8 (coverage review, stricter creation contract, frozen code):**
   - benchmark: recall 11/12, precision 11/11, F1 0.957 (2 records cut off by the per-run token limit);
   - new generalization set A: recall 5/6, precision 5/7, F1 0.769, eligible task not created.
+
+- **Phase 5.5 (context retrieval, bounded continuation, default 250k per-run tokens):**
+  - benchmark: all 23 records processed, recall 12/12, precision 12/12, final state 10/12, one forbidden semantic outcome;
+  - set A: 13/17 records processed before the phase budget ran out, recall 5/6, eligible task created.
+- **Phase 5.6:** semantic-safety rules for conditions, completed intentions and replacements (enforced in code), plus prompt clarifications. **Not yet validated with a real model.**
 
 Safety invariants held in every run.
 

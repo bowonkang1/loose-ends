@@ -116,7 +116,7 @@ describe('follow-up task timing', () => {
         if (v.focusId === nudge) {
           if (v.turn === 1) {
             return [
-              call('update_intention', { intentionId, expectedStatus: 'waiting', reason: 'still waiting', evidence: [{ recordId: nudge, relation: 'condition_unmet', excerpt: 'Still no records', conditionId }] }),
+              call('update_intention', { intentionId, expectedStatus: 'waiting', reason: 'still waiting', evidence: [{ recordId: nudge, relation: 'condition_unmet', statedAs: 'reported_fact', excerpt: 'Still no records', conditionId }] }),
               call('create_followup_task', { intentionId, title: 'Book the vet visit', basedOnRecordId: nudge, reason: 'premature' }),
               call('create_followup_task', { intentionId, title: 'Call the shelter about the records', purpose: 'advance_prerequisite', conditionId, basedOnRecordId: nudge, reason: 'chase the prerequisite' }),
             ];
@@ -127,7 +127,7 @@ describe('follow-up task timing', () => {
           step++;
           return [
             call('update_intention', {
-              intentionId, expectedStatus: 'waiting', reason: 'arrived', evidence: [{ recordId: arrived, relation: 'condition_met', excerpt: 'sent the records', conditionId }],
+              intentionId, expectedStatus: 'waiting', reason: 'arrived', evidence: [{ recordId: arrived, relation: 'condition_met', statedAs: 'reported_fact', excerpt: 'sent the records', conditionId }],
               transition: { toStatus: 'ready', basedOnEvidenceIndex: 0, nextAction: { title: 'Book the vet visit', supportRecordId: origin, supportExcerpt: 'I will book the vet visit' } },
             }),
             call('create_followup_task', { intentionId, title: 'Call the shelter again', purpose: 'advance_prerequisite', conditionId, basedOnRecordId: arrived, reason: 'too late' }),
@@ -254,7 +254,7 @@ describe('update_intention contract', () => {
     rec('The shelter sent the records.', 'medium');
     const { out } = await attempt((focusId) => ({
       intentionId, expectedStatus: 'ready', reason: 'r',
-      evidence: [{ recordId: focusId, relation: 'condition_met', excerpt: 'sent the records', conditionId: conditionIds[0] }],
+      evidence: [{ recordId: focusId, relation: 'condition_met', statedAs: 'reported_fact', excerpt: 'sent the records', conditionId: conditionIds[0] }],
       transition: { toStatus: 'ready', basedOnEvidenceIndex: 0, noNextActionReason: 'not relevant to this check' },
     }));
     expect(out).toEqual({ error: 'stale_state' });

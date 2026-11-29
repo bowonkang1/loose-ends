@@ -151,7 +151,7 @@ describe('conditional intentions end to end', () => {
           // A wrong first attempt: treating the prerequisite as completion is refused.
           return [call('update_intention', {
             intentionId: match.id, expectedStatus: match.status, reason: 'photos ready',
-            evidence: [{ recordId: v.focusId, relation: 'condition_met', excerpt: 'passport photos are ready', conditionId: condition.id }],
+            evidence: [{ recordId: v.focusId, relation: 'condition_met', statedAs: 'reported_fact', excerpt: 'passport photos are ready', conditionId: condition.id }],
             transition: { toStatus: 'completed', basedOnEvidenceIndex: 0 },
           })];
         }
@@ -159,7 +159,7 @@ describe('conditional intentions end to end', () => {
           expect(v.results[1]!.error?.code).toBe('relation_mismatch');
           return [call('update_intention', {
             intentionId: match.id, expectedStatus: match.status, reason: 'photos ready',
-            evidence: [{ recordId: v.focusId, relation: 'condition_met', excerpt: 'passport photos are ready', conditionId: condition.id }],
+            evidence: [{ recordId: v.focusId, relation: 'condition_met', statedAs: 'reported_fact', excerpt: 'passport photos are ready', conditionId: condition.id }],
             ...(match.status === 'waiting'
               ? { transition: { toStatus: 'ready', basedOnEvidenceIndex: 0, nextAction: { title: 'Mail the passport renewal form', supportRecordId: plan, supportExcerpt: "I'll mail the renewal form" } } }
               : {}),

@@ -203,14 +203,26 @@ function intentionSummary(ctx: ToolContext, row: { id: string; title: string; de
   };
 }
 
+const CONDITION_EVIDENCE: readonly EvidenceRelation[] = ['condition_met', 'condition_unmet', 'condition_failed'];
 const evidenceItem = z
   .object({
     recordId: id,
     relation: z.enum(EVIDENCE_RELATIONS.filter((r) => r !== 'origin') as [EvidenceRelation, ...EvidenceRelation[]]),
     excerpt,
     conditionId: id.optional(),
+    statedAs: z
+      .enum(['reported_fact', 'expected_or_planned', 'uncertain_or_hesitant'])
+      .describe(
+        "Required for condition_* relations: how the record states the condition's outcome. reported_fact = the record reports that it actually happened (or definitely did not). Only reported_fact can resolve a condition; expectations, plans, guesses and hesitation cannot.",
+      )
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine((e) => !CONDITION_EVIDENCE.includes(e.relation) || e.statedAs !== undefined, {
+    message: 'condition_* evidence needs statedAs (how the record states the outcome)',
+    path: ['statedAs'],
+  });
+const CLOSED_STATUSES: readonly IntentionStatus[] = ['completed', 'withdrawn', 'superseded'];
 
 function checkEvidence(ctx: ToolContext, items: readonly { recordId: string; relation: EvidenceRelation }[]): void {
   for (const item of items) {
@@ -389,7 +401,12 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
         whyNotExisting: z.string().trim().min(5).max(300).optional(),
         originRecordId: id,
         originExcerpt: excerpt,
-        conditions: z.array(z.string().trim().min(3).max(300)).min(1).max(5).optional(),
+        conditions: z
+          .array(z.string().trim().min(3).max(300))
+          .min(1)
+          .max(5)
+          .describe('Only for conditional_intention: uncertain prerequisite events the action depends on (an approval, a payment, an answer). Deadlines and dates that will simply arrive are timing (dueAt), not conditions.')
+          .optional(),
         dueAt: z
           .string()
           .max(40)
@@ -510,6 +527,34 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
       }
       checkEvidence(ctx, args.evidence);
       const to = args.transition?.toStatus;
+      // A condition is resolved only by a record that reports the outcome as fact (declared per item;
+      // the excerpt check proves the quote exists, not that it means what is declared).
+      for (const e of args.evidence) {
+        if (CONDITION_EVIDENCE.includes(e.relation) && e.statedAs !== 'reported_fact') {
+          fail('condition_not_established', `a ${e.statedAs?.replace(/_/g, ' ')} statement cannot resolve a condition; cite it as mentions, or use flag_uncertainty with ambiguous_evidence`);
+        }
+      }
+      if (to && to === current) {
+        fail(
+          'no_status_change',
+          `intention ${args.intentionId} is already '${current}'; omit transition to only add evidence` +
+            (CLOSED_STATUSES.includes(current) ? `. A closed intention is not the place for a new commitment: if this record states a new, different action, create a new intention` : ''),
+        );
+      }
+      // A completed intention stays completed: newer related records do not reopen it. They may contradict it
+      // (conflicted) or start a new, distinct intention.
+      if (current === 'completed' && to && to !== 'conflicted') {
+        fail('completed_is_final', "a completed intention is not reopened; if the record states a new commitment, create a new intention; if it contradicts the completion, use flag_uncertainty with conflicting_evidence");
+      }
+      // Replacement needs evidence that connects the two plans, not just a similar newer plan.
+      if (to === 'superseded') {
+        const basis = args.evidence[args.transition!.basedOnEvidenceIndex];
+        const replacement = args.transition!.supersededByIntentionId;
+        const connected = basis && replacement && ctx.db.prepare('SELECT 1 FROM evidence_links WHERE intention_id = ? AND record_id = ?').get(replacement, basis.recordId);
+        if (replacement && !connected) {
+          fail('replacement_not_evidenced', 'the record cited for supersedes must also be evidence of the replacement intention (its origin, or link it to the replacement first): it has to show the old plan being replaced by the new one');
+        }
+      }
       const closing = to ? CLOSING_TASK_STATUS[to] : undefined;
       const toResolve: { id: string; status: 'done' | 'cancelled' }[] = closing
         ? openTaskIds(ctx.db, args.intentionId).map((taskId) => ({ id: taskId, status: closing }))
