@@ -1,0 +1,1833 @@
+{
+  "synthetic": true,
+  "sanitized": true,
+  "description": "Content-free event trace of one real-model run (Phase 5.5 benchmark, noa-lindqvist synthetic dataset): context retrieval, coverage review, and a run that stopped at the run-budget reserve, releasing the unstarted record for an automatic continuation run. IDs, tool names, statuses, counts, usage and content-free decision summaries only.",
+  "model": "gpt-5.4-mini",
+  "provider": "openai",
+  "events": [
+    {
+      "type": "run_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "trigger": "continuation",
+      "recordIds": [
+        "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+        "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+        "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+        "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+        "rec_9f99db7e-92be-4c92-b146-db22c5ea9104"
+      ],
+      "providerMode": "openai",
+      "model": "gpt-5.4-mini",
+      "at": "2026-11-29T05:02:33.630Z",
+      "seq": 158
+    },
+    {
+      "type": "records_claimed",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "claimId": "clm_56960259-1ad5-43cd-beb3-9d2f86eb93ca",
+      "recordIds": [
+        "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+        "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+        "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+        "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+        "rec_9f99db7e-92be-4c92-b146-db22c5ea9104"
+      ],
+      "at": "2026-11-29T05:02:33.631Z",
+      "seq": 159
+    },
+    {
+      "type": "record_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "at": "2026-11-29T05:02:33.631Z",
+      "seq": 160
+    },
+    {
+      "type": "context_retrieved",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "candidateIds": [],
+      "considered": 7,
+      "chars": 2,
+      "at": "2026-11-29T05:02:33.634Z",
+      "seq": 161
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "turn": 1,
+      "estimatedInputTokens": 6279,
+      "at": "2026-11-29T05:02:33.634Z",
+      "seq": 162
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "turn": 1,
+      "inputTokens": 5466,
+      "outputTokens": 65,
+      "toolCalls": 1,
+      "durationMs": 800,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:34.434Z",
+      "seq": 163
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 5466,
+        "outputTokens": 65,
+        "costUsd": 0.004392
+      },
+      "remainingRunUsd": 0.495608,
+      "remainingTotalUsd": 1.293723,
+      "at": "2026-11-29T05:02:34.435Z",
+      "seq": 164
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:34.437Z",
+      "seq": 165
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "turn": 2,
+      "estimatedInputTokens": 6737,
+      "at": "2026-11-29T05:02:34.438Z",
+      "seq": 166
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "turn": 2,
+      "inputTokens": 5948,
+      "outputTokens": 108,
+      "toolCalls": 1,
+      "durationMs": 1096,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:35.534Z",
+      "seq": 167
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 2,
+        "toolCalls": 1,
+        "inputTokens": 11414,
+        "outputTokens": 173,
+        "costUsd": 0.009339
+      },
+      "remainingRunUsd": 0.490661,
+      "remainingTotalUsd": 1.288281,
+      "at": "2026-11-29T05:02:35.535Z",
+      "seq": 168
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 0,
+      "kind": "read",
+      "at": "2026-11-29T05:02:35.535Z",
+      "seq": 169
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "turn": 3,
+      "estimatedInputTokens": 6930,
+      "at": "2026-11-29T05:02:35.535Z",
+      "seq": 170
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "turn": 3,
+      "inputTokens": 6099,
+      "outputTokens": 69,
+      "toolCalls": 0,
+      "durationMs": 976,
+      "finishReason": "stop",
+      "at": "2026-11-29T05:02:36.511Z",
+      "seq": 171
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 3,
+        "toolCalls": 2,
+        "inputTokens": 17513,
+        "outputTokens": 242,
+        "costUsd": 0.01422375
+      },
+      "remainingRunUsd": 0.485776,
+      "remainingTotalUsd": 1.282908,
+      "at": "2026-11-29T05:02:36.513Z",
+      "seq": 172
+    },
+    {
+      "type": "coverage_reviewed",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "status": "complete",
+      "items": 2,
+      "issues": 0,
+      "reviewRequests": 0,
+      "at": "2026-11-29T05:02:36.513Z",
+      "seq": 173
+    },
+    {
+      "type": "record_finished",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc6d8822-8ca3-4b56-9475-c4f6c2d03bc5",
+      "status": "processed",
+      "reason": null,
+      "at": "2026-11-29T05:02:36.515Z",
+      "seq": 174
+    },
+    {
+      "type": "record_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "at": "2026-11-29T05:02:36.515Z",
+      "seq": 175
+    },
+    {
+      "type": "context_retrieved",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "candidateIds": [],
+      "considered": 7,
+      "chars": 2,
+      "at": "2026-11-29T05:02:36.517Z",
+      "seq": 176
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 1,
+      "estimatedInputTokens": 6304,
+      "at": "2026-11-29T05:02:36.517Z",
+      "seq": 177
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 1,
+      "inputTokens": 5536,
+      "outputTokens": 14,
+      "toolCalls": 1,
+      "durationMs": 573,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:37.090Z",
+      "seq": 178
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 4,
+        "toolCalls": 2,
+        "inputTokens": 23049,
+        "outputTokens": 256,
+        "costUsd": 0.01843875
+      },
+      "remainingRunUsd": 0.481561,
+      "remainingTotalUsd": 1.278271,
+      "at": "2026-11-29T05:02:37.091Z",
+      "seq": 179
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "list_new_records",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:37.093Z",
+      "seq": 180
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 2,
+      "estimatedInputTokens": 6692,
+      "at": "2026-11-29T05:02:37.093Z",
+      "seq": 181
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 2,
+      "inputTokens": 6038,
+      "outputTokens": 50,
+      "toolCalls": 1,
+      "durationMs": 890,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:37.984Z",
+      "seq": 182
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 5,
+        "toolCalls": 3,
+        "inputTokens": 29087,
+        "outputTokens": 306,
+        "costUsd": 0.02319225
+      },
+      "remainingRunUsd": 0.476808,
+      "remainingTotalUsd": 1.273042,
+      "at": "2026-11-29T05:02:37.984Z",
+      "seq": 183
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:37.985Z",
+      "seq": 184
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 3,
+      "estimatedInputTokens": 6812,
+      "at": "2026-11-29T05:02:37.986Z",
+      "seq": 185
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 3,
+      "inputTokens": 6128,
+      "outputTokens": 54,
+      "toolCalls": 1,
+      "durationMs": 862,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:38.848Z",
+      "seq": 186
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 6,
+        "toolCalls": 4,
+        "inputTokens": 35215,
+        "outputTokens": 360,
+        "costUsd": 0.02803125
+      },
+      "remainingRunUsd": 0.471969,
+      "remainingTotalUsd": 1.26772,
+      "at": "2026-11-29T05:02:38.849Z",
+      "seq": 187
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 2,
+      "kind": "read",
+      "at": "2026-11-29T05:02:38.851Z",
+      "seq": 188
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 4,
+      "estimatedInputTokens": 7467,
+      "at": "2026-11-29T05:02:38.852Z",
+      "seq": 189
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 4,
+      "inputTokens": 6849,
+      "outputTokens": 204,
+      "toolCalls": 1,
+      "durationMs": 1439,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:40.291Z",
+      "seq": 190
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 7,
+        "toolCalls": 5,
+        "inputTokens": 42064,
+        "outputTokens": 564,
+        "costUsd": 0.034086
+      },
+      "remainingRunUsd": 0.465914,
+      "remainingTotalUsd": 1.261059,
+      "at": "2026-11-29T05:02:40.292Z",
+      "seq": 191
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "create_intention",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 3,
+      "kind": "write",
+      "decision": {
+        "category": "conditional_intention",
+        "ownerRole": "owner_will_act",
+        "timing": "conditional_future",
+        "conditions": 1,
+        "result_intentionId": "int_faf3de8c-bd9d-45d7-bc57-0b8e3c4fa87d",
+        "result_status": "waiting",
+        "result_deduplicated": false
+      },
+      "at": "2026-11-29T05:02:40.295Z",
+      "seq": 192
+    },
+    {
+      "type": "intention_created",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "intentionId": "int_faf3de8c-bd9d-45d7-bc57-0b8e3c4fa87d",
+      "status": "waiting",
+      "at": "2026-11-29T05:02:40.295Z",
+      "seq": 193
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 5,
+      "estimatedInputTokens": 7780,
+      "at": "2026-11-29T05:02:40.297Z",
+      "seq": 194
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 5,
+      "inputTokens": 7146,
+      "outputTokens": 178,
+      "toolCalls": 1,
+      "durationMs": 1320,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:41.623Z",
+      "seq": 195
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 8,
+        "toolCalls": 6,
+        "inputTokens": 49210,
+        "outputTokens": 742,
+        "costUsd": 0.0402465
+      },
+      "remainingRunUsd": 0.459753,
+      "remainingTotalUsd": 1.254283,
+      "at": "2026-11-29T05:02:41.624Z",
+      "seq": 196
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "create_intention",
+      "status": "failed",
+      "code": "explain_existing_candidates",
+      "durationMs": 1,
+      "kind": "write",
+      "at": "2026-11-29T05:02:41.626Z",
+      "seq": 197
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 6,
+      "estimatedInputTokens": 8049,
+      "at": "2026-11-29T05:02:41.627Z",
+      "seq": 198
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 6,
+      "inputTokens": 7375,
+      "outputTokens": 50,
+      "toolCalls": 1,
+      "durationMs": 1008,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:42.635Z",
+      "seq": 199
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 9,
+        "toolCalls": 7,
+        "inputTokens": 56585,
+        "outputTokens": 792,
+        "costUsd": 0.046002749999999995
+      },
+      "remainingRunUsd": 0.453997,
+      "remainingTotalUsd": 1.247951,
+      "at": "2026-11-29T05:02:42.637Z",
+      "seq": 200
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:42.639Z",
+      "seq": 201
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 7,
+      "estimatedInputTokens": 8170,
+      "at": "2026-11-29T05:02:42.640Z",
+      "seq": 202
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 7,
+      "inputTokens": 7464,
+      "outputTokens": 205,
+      "toolCalls": 1,
+      "durationMs": 1500,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:44.141Z",
+      "seq": 203
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 10,
+        "toolCalls": 8,
+        "inputTokens": 64049,
+        "outputTokens": 997,
+        "costUsd": 0.052523249999999994
+      },
+      "remainingRunUsd": 0.447477,
+      "remainingTotalUsd": 1.240778,
+      "at": "2026-11-29T05:02:44.142Z",
+      "seq": 204
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "create_intention",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 4,
+      "kind": "write",
+      "decision": {
+        "category": "concrete_plan",
+        "ownerRole": "owner_will_act",
+        "timing": "future",
+        "result_intentionId": "int_93c4ea67-6860-4776-94c1-2969ca309f4d",
+        "result_status": "active",
+        "result_deduplicated": false
+      },
+      "at": "2026-11-29T05:02:44.146Z",
+      "seq": 205
+    },
+    {
+      "type": "intention_created",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "intentionId": "int_93c4ea67-6860-4776-94c1-2969ca309f4d",
+      "status": "active",
+      "at": "2026-11-29T05:02:44.146Z",
+      "seq": 206
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 8,
+      "estimatedInputTokens": 8466,
+      "at": "2026-11-29T05:02:44.147Z",
+      "seq": 207
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 8,
+      "inputTokens": 7732,
+      "outputTokens": 287,
+      "toolCalls": 1,
+      "durationMs": 2057,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:46.204Z",
+      "seq": 208
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 11,
+        "toolCalls": 9,
+        "inputTokens": 71781,
+        "outputTokens": 1284,
+        "costUsd": 0.05961374999999999
+      },
+      "remainingRunUsd": 0.440386,
+      "remainingTotalUsd": 1.232979,
+      "at": "2026-11-29T05:02:46.205Z",
+      "seq": 209
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 2,
+      "kind": "read",
+      "at": "2026-11-29T05:02:46.208Z",
+      "seq": 210
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 9,
+      "estimatedInputTokens": 8910,
+      "at": "2026-11-29T05:02:46.212Z",
+      "seq": 211
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 9,
+      "inputTokens": 8127,
+      "outputTokens": 207,
+      "toolCalls": 1,
+      "durationMs": 1450,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:47.663Z",
+      "seq": 212
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 12,
+        "toolCalls": 10,
+        "inputTokens": 79908,
+        "outputTokens": 1491,
+        "costUsd": 0.06664049999999999
+      },
+      "remainingRunUsd": 0.43336,
+      "remainingTotalUsd": 1.225249,
+      "at": "2026-11-29T05:02:47.663Z",
+      "seq": 213
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 0,
+      "kind": "read",
+      "at": "2026-11-29T05:02:47.664Z",
+      "seq": 214
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 10,
+      "estimatedInputTokens": 9220,
+      "at": "2026-11-29T05:02:47.664Z",
+      "seq": 215
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 10,
+      "inputTokens": 8410,
+      "outputTokens": 45,
+      "toolCalls": 1,
+      "durationMs": 905,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:48.569Z",
+      "seq": 216
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 13,
+        "toolCalls": 11,
+        "inputTokens": 88318,
+        "outputTokens": 1536,
+        "costUsd": 0.0731505
+      },
+      "remainingRunUsd": 0.426849,
+      "remainingTotalUsd": 1.218088,
+      "at": "2026-11-29T05:02:48.570Z",
+      "seq": 217
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "read_record",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:48.572Z",
+      "seq": 218
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 11,
+      "estimatedInputTokens": 9637,
+      "at": "2026-11-29T05:02:48.573Z",
+      "seq": 219
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 11,
+      "inputTokens": 8936,
+      "outputTokens": 74,
+      "toolCalls": 1,
+      "durationMs": 922,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:49.495Z",
+      "seq": 220
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 14,
+        "toolCalls": 12,
+        "inputTokens": 97254,
+        "outputTokens": 1610,
+        "costUsd": 0.08018549999999999
+      },
+      "remainingRunUsd": 0.419814,
+      "remainingTotalUsd": 1.21035,
+      "at": "2026-11-29T05:02:49.496Z",
+      "seq": 221
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "verify_result",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:49.498Z",
+      "seq": 222
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 12,
+      "estimatedInputTokens": 9808,
+      "at": "2026-11-29T05:02:49.498Z",
+      "seq": 223
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 12,
+      "inputTokens": 9108,
+      "outputTokens": 102,
+      "toolCalls": 0,
+      "durationMs": 985,
+      "finishReason": "stop",
+      "at": "2026-11-29T05:02:50.483Z",
+      "seq": 224
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 15,
+        "toolCalls": 13,
+        "inputTokens": 106362,
+        "outputTokens": 1712,
+        "costUsd": 0.0874755
+      },
+      "remainingRunUsd": 0.412525,
+      "remainingTotalUsd": 1.202331,
+      "at": "2026-11-29T05:02:50.485Z",
+      "seq": 225
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 13,
+      "estimatedInputTokens": 9981,
+      "at": "2026-11-29T05:02:50.486Z",
+      "seq": 226
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 13,
+      "inputTokens": 9294,
+      "outputTokens": 232,
+      "toolCalls": 1,
+      "durationMs": 1514,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:52.000Z",
+      "seq": 227
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 16,
+        "toolCalls": 13,
+        "inputTokens": 115656,
+        "outputTokens": 1944,
+        "costUsd": 0.09548999999999999
+      },
+      "remainingRunUsd": 0.40451,
+      "remainingTotalUsd": 1.193515,
+      "at": "2026-11-29T05:02:52.002Z",
+      "seq": 228
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 5,
+      "kind": "read",
+      "at": "2026-11-29T05:02:52.009Z",
+      "seq": 229
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 14,
+      "estimatedInputTokens": 10326,
+      "at": "2026-11-29T05:02:52.010Z",
+      "seq": 230
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 14,
+      "inputTokens": 9602,
+      "outputTokens": 97,
+      "toolCalls": 0,
+      "durationMs": 1158,
+      "finishReason": "stop",
+      "at": "2026-11-29T05:02:53.168Z",
+      "seq": 231
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 17,
+        "toolCalls": 14,
+        "inputTokens": 125258,
+        "outputTokens": 2041,
+        "costUsd": 0.103128
+      },
+      "remainingRunUsd": 0.396872,
+      "remainingTotalUsd": 1.185113,
+      "at": "2026-11-29T05:02:53.169Z",
+      "seq": 232
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 15,
+      "estimatedInputTokens": 10497,
+      "at": "2026-11-29T05:02:53.170Z",
+      "seq": 233
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 15,
+      "inputTokens": 9783,
+      "outputTokens": 243,
+      "toolCalls": 1,
+      "durationMs": 1651,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:54.822Z",
+      "seq": 234
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 18,
+        "toolCalls": 14,
+        "inputTokens": 135041,
+        "outputTokens": 2284,
+        "costUsd": 0.11155875
+      },
+      "remainingRunUsd": 0.388441,
+      "remainingTotalUsd": 1.175839,
+      "at": "2026-11-29T05:02:54.824Z",
+      "seq": 235
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:54.826Z",
+      "seq": 236
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 16,
+      "estimatedInputTokens": 10789,
+      "at": "2026-11-29T05:02:54.827Z",
+      "seq": 237
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "turn": 16,
+      "inputTokens": 10077,
+      "outputTokens": 84,
+      "toolCalls": 0,
+      "durationMs": 1130,
+      "finishReason": "stop",
+      "at": "2026-11-29T05:02:55.957Z",
+      "seq": 238
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 19,
+        "toolCalls": 15,
+        "inputTokens": 145118,
+        "outputTokens": 2368,
+        "costUsd": 0.1194945
+      },
+      "remainingRunUsd": 0.380505,
+      "remainingTotalUsd": 1.16711,
+      "at": "2026-11-29T05:02:55.958Z",
+      "seq": 239
+    },
+    {
+      "type": "coverage_reviewed",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "status": "complete",
+      "items": 3,
+      "issues": 0,
+      "reviewRequests": 2,
+      "at": "2026-11-29T05:02:55.958Z",
+      "seq": 240
+    },
+    {
+      "type": "record_finished",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_91e3d7ce-bf2f-4505-9830-08fc6de4b2c8",
+      "status": "processed",
+      "reason": null,
+      "at": "2026-11-29T05:02:55.959Z",
+      "seq": 241
+    },
+    {
+      "type": "record_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "at": "2026-11-29T05:02:55.960Z",
+      "seq": 242
+    },
+    {
+      "type": "context_retrieved",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "candidateIds": [
+        "int_16b783c3-b8c0-497e-991f-3ce323cfd48e"
+      ],
+      "considered": 9,
+      "chars": 459,
+      "at": "2026-11-29T05:02:55.961Z",
+      "seq": 243
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 1,
+      "estimatedInputTokens": 6389,
+      "at": "2026-11-29T05:02:55.961Z",
+      "seq": 244
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 1,
+      "inputTokens": 5580,
+      "outputTokens": 14,
+      "toolCalls": 1,
+      "durationMs": 677,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:56.638Z",
+      "seq": 245
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 20,
+        "toolCalls": 15,
+        "inputTokens": 150698,
+        "outputTokens": 2382,
+        "costUsd": 0.1237425
+      },
+      "remainingRunUsd": 0.376258,
+      "remainingTotalUsd": 1.162437,
+      "at": "2026-11-29T05:02:56.640Z",
+      "seq": 246
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "tool": "list_new_records",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 2,
+      "kind": "read",
+      "at": "2026-11-29T05:02:56.642Z",
+      "seq": 247
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 2,
+      "estimatedInputTokens": 6777,
+      "at": "2026-11-29T05:02:56.643Z",
+      "seq": 248
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 2,
+      "inputTokens": 6077,
+      "outputTokens": 58,
+      "toolCalls": 1,
+      "durationMs": 913,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:57.556Z",
+      "seq": 249
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 21,
+        "toolCalls": 16,
+        "inputTokens": 156775,
+        "outputTokens": 2440,
+        "costUsd": 0.12856125000000002
+      },
+      "remainingRunUsd": 0.371439,
+      "remainingTotalUsd": 1.157137,
+      "at": "2026-11-29T05:02:57.557Z",
+      "seq": 250
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:57.559Z",
+      "seq": 251
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 3,
+      "estimatedInputTokens": 6922,
+      "at": "2026-11-29T05:02:57.559Z",
+      "seq": 252
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 3,
+      "inputTokens": 6181,
+      "outputTokens": 168,
+      "toolCalls": 1,
+      "durationMs": 1303,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:58.863Z",
+      "seq": 253
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 22,
+        "toolCalls": 17,
+        "inputTokens": 162956,
+        "outputTokens": 2608,
+        "costUsd": 0.13395300000000002
+      },
+      "remainingRunUsd": 0.366047,
+      "remainingTotalUsd": 1.151206,
+      "at": "2026-11-29T05:02:58.864Z",
+      "seq": 254
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "tool": "create_intention",
+      "status": "failed",
+      "code": "not_owner_authored",
+      "durationMs": 1,
+      "kind": "write",
+      "at": "2026-11-29T05:02:58.866Z",
+      "seq": 255
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 4,
+      "estimatedInputTokens": 7201,
+      "at": "2026-11-29T05:02:58.867Z",
+      "seq": 256
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 4,
+      "inputTokens": 6400,
+      "outputTokens": 102,
+      "toolCalls": 1,
+      "durationMs": 1036,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:02:59.903Z",
+      "seq": 257
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 23,
+        "toolCalls": 18,
+        "inputTokens": 169356,
+        "outputTokens": 2710,
+        "costUsd": 0.139212
+      },
+      "remainingRunUsd": 0.360788,
+      "remainingTotalUsd": 1.145421,
+      "at": "2026-11-29T05:02:59.904Z",
+      "seq": 258
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:02:59.905Z",
+      "seq": 259
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 5,
+      "estimatedInputTokens": 7390,
+      "at": "2026-11-29T05:02:59.906Z",
+      "seq": 260
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "turn": 5,
+      "inputTokens": 6545,
+      "outputTokens": 48,
+      "toolCalls": 0,
+      "durationMs": 921,
+      "finishReason": "stop",
+      "at": "2026-11-29T05:03:00.827Z",
+      "seq": 261
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 24,
+        "toolCalls": 19,
+        "inputTokens": 175901,
+        "outputTokens": 2758,
+        "costUsd": 0.14433675
+      },
+      "remainingRunUsd": 0.355663,
+      "remainingTotalUsd": 1.139784,
+      "at": "2026-11-29T05:03:00.829Z",
+      "seq": 262
+    },
+    {
+      "type": "coverage_reviewed",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "status": "complete",
+      "items": 2,
+      "issues": 0,
+      "reviewRequests": 0,
+      "at": "2026-11-29T05:03:00.829Z",
+      "seq": 263
+    },
+    {
+      "type": "record_finished",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_f8636b1a-e81a-4972-b069-78fa6b55add8",
+      "status": "processed",
+      "reason": null,
+      "at": "2026-11-29T05:03:00.830Z",
+      "seq": 264
+    },
+    {
+      "type": "record_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "at": "2026-11-29T05:03:00.831Z",
+      "seq": 265
+    },
+    {
+      "type": "context_retrieved",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "candidateIds": [],
+      "considered": 9,
+      "chars": 2,
+      "at": "2026-11-29T05:03:00.832Z",
+      "seq": 266
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 1,
+      "estimatedInputTokens": 6324,
+      "at": "2026-11-29T05:03:00.833Z",
+      "seq": 267
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 1,
+      "inputTokens": 5500,
+      "outputTokens": 52,
+      "toolCalls": 1,
+      "durationMs": 836,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:01.669Z",
+      "seq": 268
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 25,
+        "toolCalls": 19,
+        "inputTokens": 181401,
+        "outputTokens": 2810,
+        "costUsd": 0.14869575000000002
+      },
+      "remainingRunUsd": 0.351304,
+      "remainingTotalUsd": 1.134989,
+      "at": "2026-11-29T05:03:01.671Z",
+      "seq": 269
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:03:01.672Z",
+      "seq": 270
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 2,
+      "estimatedInputTokens": 6579,
+      "at": "2026-11-29T05:03:01.673Z",
+      "seq": 271
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 2,
+      "inputTokens": 5742,
+      "outputTokens": 201,
+      "toolCalls": 1,
+      "durationMs": 1419,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:03.092Z",
+      "seq": 272
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 26,
+        "toolCalls": 20,
+        "inputTokens": 187143,
+        "outputTokens": 3011,
+        "costUsd": 0.15390675
+      },
+      "remainingRunUsd": 0.346093,
+      "remainingTotalUsd": 1.129257,
+      "at": "2026-11-29T05:03:03.093Z",
+      "seq": 273
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "create_intention",
+      "status": "failed",
+      "code": "explain_existing_candidates",
+      "durationMs": 0,
+      "kind": "write",
+      "at": "2026-11-29T05:03:03.094Z",
+      "seq": 274
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 3,
+      "estimatedInputTokens": 6874,
+      "at": "2026-11-29T05:03:03.094Z",
+      "seq": 275
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 3,
+      "inputTokens": 5994,
+      "outputTokens": 45,
+      "toolCalls": 1,
+      "durationMs": 1018,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:04.113Z",
+      "seq": 276
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 27,
+        "toolCalls": 21,
+        "inputTokens": 193137,
+        "outputTokens": 3056,
+        "costUsd": 0.15860475000000002
+      },
+      "remainingRunUsd": 0.341395,
+      "remainingTotalUsd": 1.124089,
+      "at": "2026-11-29T05:03:04.114Z",
+      "seq": 277
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "get_intention_history",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:03:04.116Z",
+      "seq": 278
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 4,
+      "estimatedInputTokens": 7198,
+      "at": "2026-11-29T05:03:04.117Z",
+      "seq": 279
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 4,
+      "inputTokens": 6394,
+      "outputTokens": 229,
+      "toolCalls": 1,
+      "durationMs": 1701,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:05.818Z",
+      "seq": 280
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 28,
+        "toolCalls": 22,
+        "inputTokens": 199531,
+        "outputTokens": 3285,
+        "costUsd": 0.16443075000000001
+      },
+      "remainingRunUsd": 0.335569,
+      "remainingTotalUsd": 1.11768,
+      "at": "2026-11-29T05:03:05.819Z",
+      "seq": 281
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "create_intention",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 3,
+      "kind": "write",
+      "decision": {
+        "category": "future_commitment",
+        "ownerRole": "owner_promised_someone",
+        "timing": "future",
+        "result_intentionId": "int_dc960fa0-d9c8-4020-9fe3-4e5636e47968",
+        "result_status": "active",
+        "result_deduplicated": false
+      },
+      "at": "2026-11-29T05:03:05.823Z",
+      "seq": 282
+    },
+    {
+      "type": "intention_created",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "intentionId": "int_dc960fa0-d9c8-4020-9fe3-4e5636e47968",
+      "status": "active",
+      "at": "2026-11-29T05:03:05.824Z",
+      "seq": 283
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 5,
+      "estimatedInputTokens": 7519,
+      "at": "2026-11-29T05:03:05.824Z",
+      "seq": 284
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 5,
+      "inputTokens": 6685,
+      "outputTokens": 44,
+      "toolCalls": 1,
+      "durationMs": 757,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:06.581Z",
+      "seq": 285
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 29,
+        "toolCalls": 23,
+        "inputTokens": 206216,
+        "outputTokens": 3329,
+        "costUsd": 0.1696425
+      },
+      "remainingRunUsd": 0.330357,
+      "remainingTotalUsd": 1.111947,
+      "at": "2026-11-29T05:03:06.583Z",
+      "seq": 286
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "search_intentions",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:03:06.585Z",
+      "seq": 287
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 6,
+      "estimatedInputTokens": 7756,
+      "at": "2026-11-29T05:03:06.586Z",
+      "seq": 288
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 6,
+      "inputTokens": 6905,
+      "outputTokens": 146,
+      "toolCalls": 1,
+      "durationMs": 1360,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:07.946Z",
+      "seq": 289
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 30,
+        "toolCalls": 24,
+        "inputTokens": 213121,
+        "outputTokens": 3475,
+        "costUsd": 0.17547825
+      },
+      "remainingRunUsd": 0.324522,
+      "remainingTotalUsd": 1.105528,
+      "at": "2026-11-29T05:03:07.947Z",
+      "seq": 290
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "update_intention",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 5,
+      "kind": "write",
+      "decision": {
+        "intentionId": "int_dc960fa0-d9c8-4020-9fe3-4e5636e47968",
+        "expectedStatus": "active",
+        "relations": [
+          "reaffirms"
+        ],
+        "result_status": "active"
+      },
+      "at": "2026-11-29T05:03:07.953Z",
+      "seq": 291
+    },
+    {
+      "type": "evidence_linked",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "intentionId": "int_dc960fa0-d9c8-4020-9fe3-4e5636e47968",
+      "evidenceIds": [
+        "evl_d848be25-5fa0-49fd-8b54-44e3d4c69891"
+      ],
+      "at": "2026-11-29T05:03:07.953Z",
+      "seq": 292
+    },
+    {
+      "type": "intention_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "intentionId": "int_dc960fa0-d9c8-4020-9fe3-4e5636e47968",
+      "status": "active",
+      "transitionId": null,
+      "at": "2026-11-29T05:03:07.953Z",
+      "seq": 293
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 7,
+      "estimatedInputTokens": 7968,
+      "at": "2026-11-29T05:03:07.953Z",
+      "seq": 294
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 7,
+      "inputTokens": 7116,
+      "outputTokens": 172,
+      "toolCalls": 1,
+      "durationMs": 1373,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:09.327Z",
+      "seq": 295
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 31,
+        "toolCalls": 25,
+        "inputTokens": 220237,
+        "outputTokens": 3647,
+        "costUsd": 0.18158925
+      },
+      "remainingRunUsd": 0.318411,
+      "remainingTotalUsd": 1.098806,
+      "at": "2026-11-29T05:03:09.329Z",
+      "seq": 296
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "submit_coverage",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:03:09.330Z",
+      "seq": 297
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 8,
+      "estimatedInputTokens": 8200,
+      "at": "2026-11-29T05:03:09.330Z",
+      "seq": 298
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 8,
+      "inputTokens": 7331,
+      "outputTokens": 43,
+      "toolCalls": 1,
+      "durationMs": 994,
+      "finishReason": "tool_calls",
+      "at": "2026-11-29T05:03:10.325Z",
+      "seq": 299
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 32,
+        "toolCalls": 26,
+        "inputTokens": 227568,
+        "outputTokens": 3690,
+        "costUsd": 0.187281
+      },
+      "remainingRunUsd": 0.312719,
+      "remainingTotalUsd": 1.092545,
+      "at": "2026-11-29T05:03:10.326Z",
+      "seq": 300
+    },
+    {
+      "type": "tool_call",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "tool": "verify_result",
+      "status": "succeeded",
+      "code": null,
+      "durationMs": 1,
+      "kind": "read",
+      "at": "2026-11-29T05:03:10.328Z",
+      "seq": 301
+    },
+    {
+      "type": "model_request_started",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 9,
+      "estimatedInputTokens": 8359,
+      "at": "2026-11-29T05:03:10.329Z",
+      "seq": 302
+    },
+    {
+      "type": "model_request",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "turn": 9,
+      "inputTokens": 7472,
+      "outputTokens": 74,
+      "toolCalls": 0,
+      "durationMs": 930,
+      "finishReason": "stop",
+      "at": "2026-11-29T05:03:11.259Z",
+      "seq": 303
+    },
+    {
+      "type": "budget_updated",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "used": {
+        "modelRequests": 33,
+        "toolCalls": 27,
+        "inputTokens": 235040,
+        "outputTokens": 3764,
+        "costUsd": 0.193218
+      },
+      "remainingRunUsd": 0.306782,
+      "remainingTotalUsd": 1.086014,
+      "at": "2026-11-29T05:03:11.259Z",
+      "seq": 304
+    },
+    {
+      "type": "coverage_reviewed",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "status": "complete",
+      "items": 2,
+      "issues": 0,
+      "reviewRequests": 0,
+      "at": "2026-11-29T05:03:11.260Z",
+      "seq": 305
+    },
+    {
+      "type": "record_finished",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "recordId": "rec_bc865a1f-86b3-4db7-84ef-74aeb9025a93",
+      "status": "processed",
+      "reason": null,
+      "at": "2026-11-29T05:03:11.261Z",
+      "seq": 306
+    },
+    {
+      "type": "run_finished",
+      "runId": "run_f0277828-d28e-4315-89b6-2bac7aec564e",
+      "status": "aborted",
+      "outcome": "budget_exhausted",
+      "stopReason": "run_budget_reserve",
+      "costUsd": 0.193218,
+      "inputTokens": 235040,
+      "outputTokens": 3764,
+      "durationMs": 37633,
+      "counts": {
+        "processed": 4,
+        "failed": 0,
+        "released": 1
+      },
+      "at": "2026-11-29T05:03:11.263Z",
+      "seq": 307
+    }
+  ]
+}

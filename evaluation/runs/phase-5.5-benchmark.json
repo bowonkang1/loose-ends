@@ -1,0 +1,216 @@
+{
+  "run": "phase-5.5-benchmark",
+  "dataset": "noa-lindqvist",
+  "lastBatch": "b02",
+  "synthetic": true,
+  "implementationFingerprint": "750b3ff208a887e9e15f70413ef33683c74bb456ff60dcfa70550bf3bc531c51",
+  "config": {
+    "model": "gpt-5.4-mini",
+    "provider": "openai",
+    "reasoningEffort": "none",
+    "contextCandidates": 6,
+    "coverageReview": true,
+    "batchSize": 5,
+    "maxTokensPerRun": 250000,
+    "maxModelRequestsPerRun": 80,
+    "maxToolCallsPerRun": 150,
+    "maxRuntimeMsPerRun": 240000,
+    "maxCostUsdPerRun": 0.5,
+    "maxTurnsPerRecord": 24,
+    "maxRunsPerDrain": 10,
+    "totalBudgetUsd": 1.5,
+    "costSafetyMargin": 1.1,
+    "priorSpendUsd": 0
+  },
+  "note": "Phase 5.5 benchmark, context retrieval + bounded continuation, default 250k per-run tokens; single run. All 23 records processed.",
+  "score": {
+    "dataset": "noa-lindqvist",
+    "lastBatch": "b02",
+    "recall": {
+      "found": 12,
+      "expected": 12
+    },
+    "precision": {
+      "correct": 12,
+      "observed": 12
+    },
+    "statusAtTarget": {
+      "correct": 10,
+      "expected": 12
+    },
+    "transitions": {
+      "expected": 3,
+      "correct": 2,
+      "unexpected": 1
+    },
+    "duplicates": 0,
+    "falsePositives": [],
+    "missed": [],
+    "wrongStatus": [
+      {
+        "key": "seoul-flights",
+        "expected": "superseded",
+        "observed": "active"
+      },
+      {
+        "key": "pottery-class",
+        "expected": "active",
+        "observed": "ready"
+      }
+    ],
+    "evidence": {
+      "links": 21,
+      "verbatim": 21
+    },
+    "forbiddenHits": 1,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 1,
+      "premature": 0,
+      "total": 2,
+      "list": [
+        {
+          "intention": "Sign up for the winter pottery class when registration opens on the 15th",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        },
+        {
+          "intention": "Call Kestrel Imaging to schedule knee MRI once pre-authorized",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 7,
+      "modelRequests": 160,
+      "toolCalls": 128,
+      "inputTokens": 1083073,
+      "outputTokens": 18930,
+      "costUsd": 0.8975,
+      "seconds": 188
+    },
+    "records": {
+      "processed": 23,
+      "failed": 0,
+      "released": 3
+    },
+    "coverage": {
+      "complete": 22,
+      "incomplete": 1,
+      "missing": 0,
+      "disabled": 0,
+      "reviewRequests": 9
+    },
+    "f1": 1,
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 6
+      },
+      {
+        "tool": "create_intention",
+        "code": "explain_existing_candidates",
+        "n": 2
+      },
+      {
+        "tool": "create_intention",
+        "code": "not_owner_authored",
+        "n": 1
+      },
+      {
+        "tool": "update_intention",
+        "code": "condition_relation_mismatch",
+        "n": 1
+      }
+    ]
+  },
+  "reliability": {
+    "recordsDelivered": 23,
+    "queue": {
+      "processed": 23
+    },
+    "runs": 7,
+    "runOutcomes": [
+      "completed",
+      "budget_exhausted/run_budget_reserve",
+      "completed",
+      "budget_exhausted/run_budget_reserve",
+      "completed",
+      "budget_exhausted/run_budget_reserve",
+      "completed"
+    ],
+    "continuations": 4,
+    "processingBlocked": [],
+    "releasedRows": 3,
+    "releaseReasons": {
+      "run_budget_reserve(not started)": 3
+    },
+    "budgetReserveReleases": 3,
+    "recordsWithRepeatedBudgetRelease": 0,
+    "failedRecords": [],
+    "recordsProcessedMoreThanOnce": 0,
+    "incorrectAcknowledgements": 0,
+    "overlappingRuns": 0,
+    "originalRecordsUnchanged": true,
+    "runSecondsSum": 188,
+    "wallSeconds": 192,
+    "contextRetrieved": 23,
+    "avgCandidates": 0.61,
+    "avgCandidateChars": 376,
+    "proposals": 0
+  },
+  "contextCases": [
+    {
+      "intention": "car-registration",
+      "record": "mail:svs.renewal.20261020.77310452@example.org",
+      "expectedRelation": "completes",
+      "linkedRelations": [
+        "completes"
+      ],
+      "relationCorrect": true,
+      "category": "1_retrieved_and_used",
+      "alsoFoundBySearch": true,
+      "candidates": 1,
+      "irrelevantCandidates": 0,
+      "finalStatus": "completed",
+      "expectedFinal": "completed",
+      "recordProcessed": true
+    },
+    {
+      "intention": "seoul-flights",
+      "record": "chat:dm-elin/2026-10-25",
+      "expectedRelation": "supersedes",
+      "linkedRelations": [],
+      "relationCorrect": false,
+      "category": "2_retrieved_but_not_linked",
+      "alsoFoundBySearch": true,
+      "candidates": 2,
+      "irrelevantCandidates": 1,
+      "finalStatus": "active",
+      "expectedFinal": "superseded",
+      "recordProcessed": true
+    },
+    {
+      "intention": "mri-scheduling",
+      "record": "mail:pa-decision.20261021.0418827@cobaltmutual.example.com",
+      "expectedRelation": "condition_met",
+      "linkedRelations": [
+        "condition_met"
+      ],
+      "relationCorrect": true,
+      "category": "1_retrieved_and_used",
+      "alsoFoundBySearch": true,
+      "candidates": 1,
+      "irrelevantCandidates": 0,
+      "finalStatus": "ready",
+      "expectedFinal": "ready",
+      "recordProcessed": true
+    }
+  ]
+}

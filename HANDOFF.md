@@ -1,6 +1,6 @@
 # HANDOFF: Loose Ends
 
-A starting point for a new development session. Read this first, then `AGENT.md` (architecture), `SAFETY.md` (enforced protections), `PHASE_5_REPORT.md` (latest phase) and `PHASE_4_8_REPORT.md` (latest real-model results).
+A starting point for a new development session. Read this first, then `AGENT.md` (architecture), `SAFETY.md` (enforced protections), `PHASE_5_REPORT.md` (Phase 5 implementation) and `PHASE_5_5_REPORT.md` (latest real-model results).
 
 ## Product
 **Loose Ends** is an autonomous agent for the Agentware 2026 Hackathon (track: Life Admin). It reads a person's records (emails, notes, journal, chats, calendar), discovers the intentions behind them, and reconciles those intentions with new evidence over time.
@@ -41,9 +41,10 @@ record sources ─► ingestion pipeline ─► SQLite (records + queue) ─► 
 | 4.6 | Recall work; trust rules (unknown/low reliability can't close intentions; drafts; owner-authored origins); task timing |
 | 4.7 | Atomic ready + follow-up task, decided by the model and guaranteed by the code |
 | 4.8 | Coverage review (`submit_coverage`); stricter `create_intention` contract; budget carry-over across databases; three new datasets |
+| 5.5 | Real-model validation of Phase 5 (one run per dataset; no code changes) |
 | 5 | Budget-aware bounded continuation; deterministic context retrieval; persistent pause / cancel / emergency stop with API; SSE monitoring and an append-only audit trail; user-decided proposals (`propose_change`) |
 
-Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion), `b135e15` (agent through 4.7), `8592273` (Phase 4.8). Phase 5 is uncommitted until reviewed.
+Local commits: `1f036d1` (foundation), `dad28f8` (dataset), `9442f58` (ingestion), `b135e15` (agent through 4.7), `8592273` (Phase 4.8), `06c895f` (Phase 5), then the Phase 5.5 results ("test: document real-model reliability and context retrieval evaluation").
 
 ## Important files
 - `server/src/agent/`:
@@ -137,18 +138,45 @@ Latest results (Phase 4.8, frozen code `aff0baf4…`):
 
 Safety invariants held in every real run. Semantic linking and generalization are the open problems; see `PHASE_4_8_REPORT.md`.
 
-**Phase 5 had no real-model run.** Its results are deterministic tests (355 server tests) and a local end-to-end check with the **mock** provider. Whether context retrieval fixes the unlinked-evidence failures is unmeasured.
+**Phase 5.5** (real model, frozen code `750b3ff2…`, same configuration for both sets, default 250k per-run token limit, retrieval on):
+
+| | Processed | Recall | Precision | F1 | Final state | Eligible task | Forbidden | Est. cost |
+|---|---|---|---|---|---|---|---|---|
+| Benchmark | 23/23 (4 automatic continuations) | 12/12 | 12/12 | 1.00 | 10/12 | 1/1 | 1 (pottery) | $0.90 |
+| Student (`aiko-tanaka`) | 13/17 (phase budget exhausted; 4 pending) | 5/6 | 5/5* | 0.909* | 3/6 | 1/1 | 0 | $0.45 |
+
+\* Not comparable with Phase 4.8: the unprocessed records include the one behind its false positives.
+
+What these runs show:
+- **Continuation:** bounded continuation fixed the incomplete processing seen in Phase 4.8.
+- **Retrieval:** every candidate that should have been linked was retrieved. The failures are now relation choice (Seoul: reaffirm instead of supersede), deadlines read as prerequisites (pottery), and a related-but-different candidate being merged (revised timeline).
+- **Causality:** there was no retrieval-off comparison, so no improvement can be attributed to retrieval alone. Details are in `PHASE_5_5_REPORT.md`.
 
 ## Known limitations
 - Precision on wishes and deferrals has been the weakest point.
 - Multi-item records were often handled only partly. Phase 4.8 adds the coverage review, but the model can still mark items "no action" wrongly; the code can only check consistency.
 - The model often fails to link new evidence (approvals, confirmations by others) to the right existing intention. Phase 5 adds deterministic candidate retrieval for this; its effect is unmeasured, and lexical retrieval misses paraphrases.
 - The per-run token limit no longer cuts batches blindly (budget reserve + continuation), but one very long record can still stop mid-conversation; it is released and retried, at most twice.
+- A full benchmark run costs about $0.90 (estimated) with coverage review and retrieval, so plan evaluation budgets per dataset.
 - Inbox and API records can't complete intentions automatically; the agent proposes and the user decides.
 - Cancellation can't undo committed writes; aborted provider requests may still be billed.
 - No authentication; the server is for a single local user.
 - The model runs without reasoning (`reasoning_effort=none`), a limit of Chat Completions with tools for this model.
 
 ## Roadmap
-- **Next:** review and commit Phase 5; one approved real-model run (benchmark + `aiko-tanaka`) to measure context retrieval and the budget reserve.
-- **Then:** monitoring UI on the Phase 5 APIs (`PHASE_5_REPORT.md` §15), sponsor integrations (Treg, Graphify), final evaluation on the reserved datasets (Phase 8).
+**Status:** Phase 5 is implemented and committed (`06c895f`). Phase 5.5, the real-model validation, is complete and documented, with no code changes.
+
+**Product scope:**
+- **In scope:** explicit commitments, evidence-backed changes and conditional plans.
+- **Out of scope:** claims to understand a person's private thoughts or emotions. Wishes, hesitations and moods are not intentions.
+
+**Pending phases:**
+- **Phase 5.6 — focused semantic safety and product scope refinement (narrow, not a redesign).** Candidate topics, from `PHASE_5_5_REPORT.md` §9:
+  - deadlines must not become prerequisites;
+  - hesitant or uncertain statements must not fulfil conditions;
+  - replacement plans should supersede, not reaffirm;
+  - a new commitment in an existing thread must not merge into a related, completed intention.
+- **Phase 6 — sponsor integration** (Treg, Graphify), subject to actual feasibility.
+- **Phase 7 — complete product UI and backend integration**, on the Phase 5 APIs (`PHASE_5_REPORT.md` §15).
+- **Phase 8 — final evaluation:** the reserved datasets (`devika-rao`, `gabriel-mendes`), the official Trap Pack, and final safety validation. Budget enough for every dataset to finish (about $0.45–0.90 each).
+- **Phase 9 — submission:** documentation, demo recording, repository publication.

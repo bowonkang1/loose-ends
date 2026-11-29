@@ -1,0 +1,255 @@
+{
+  "run": "phase-5.5-generalization-a",
+  "dataset": "aiko-tanaka",
+  "lastBatch": "b01",
+  "synthetic": true,
+  "implementationFingerprint": "750b3ff208a887e9e15f70413ef33683c74bb456ff60dcfa70550bf3bc531c51",
+  "config": {
+    "model": "gpt-5.4-mini",
+    "provider": "openai",
+    "reasoningEffort": "none",
+    "contextCandidates": 6,
+    "coverageReview": true,
+    "batchSize": 5,
+    "maxTokensPerRun": 250000,
+    "maxModelRequestsPerRun": 80,
+    "maxToolCallsPerRun": 150,
+    "maxRuntimeMsPerRun": 240000,
+    "maxCostUsdPerRun": 0.5,
+    "maxTurnsPerRecord": 24,
+    "maxRunsPerDrain": 10,
+    "totalBudgetUsd": 1.5,
+    "costSafetyMargin": 1.1,
+    "priorSpendUsd": 0.8975
+  },
+  "note": "Same configuration. Stopped by the cumulative budget guard: 13/17 processed, 4 pending (never acknowledged); scored as-is. No longer an unseen holdout.",
+  "score": {
+    "dataset": "aiko-tanaka",
+    "lastBatch": "b01",
+    "recall": {
+      "found": 5,
+      "expected": 6
+    },
+    "precision": {
+      "correct": 5,
+      "observed": 5
+    },
+    "statusAtTarget": {
+      "correct": 3,
+      "expected": 6
+    },
+    "transitions": {
+      "expected": 4,
+      "correct": 2,
+      "unexpected": 2
+    },
+    "duplicates": 0,
+    "falsePositives": [],
+    "missed": [
+      "revised-timeline"
+    ],
+    "wrongStatus": [
+      {
+        "key": "stats-problem-set",
+        "expected": "conflicted",
+        "observed": "completed"
+      },
+      {
+        "key": "summer-research",
+        "expected": "withdrawn",
+        "observed": "active"
+      }
+    ],
+    "evidence": {
+      "links": 13,
+      "verbatim": 13
+    },
+    "forbiddenHits": 0,
+    "nonIntentionsViolated": [],
+    "tasks": {
+      "expectedEligible": 1,
+      "createdEligible": 1,
+      "premature": 0,
+      "total": 1,
+      "list": [
+        {
+          "intention": "Book the train home for spring break if scholarship renewal comes through",
+          "purpose": "next_step",
+          "status": "proposed",
+          "statusAtCreation": "ready"
+        }
+      ]
+    },
+    "nonLocalTasks": 0,
+    "usage": {
+      "runs": 4,
+      "modelRequests": 85,
+      "toolCalls": 68,
+      "inputTokens": 546341,
+      "outputTokens": 8138,
+      "costUsd": 0.4464,
+      "seconds": 92
+    },
+    "records": {
+      "processed": 13,
+      "failed": 0,
+      "released": 6
+    },
+    "coverage": {
+      "complete": 11,
+      "incomplete": 2,
+      "missing": 1,
+      "disabled": 0,
+      "reviewRequests": 4
+    },
+    "f1": 0.909,
+    "toolRefusals": [
+      {
+        "tool": "update_intention",
+        "code": "no_status_change",
+        "n": 3
+      },
+      {
+        "tool": "create_intention",
+        "code": "explain_existing_candidates",
+        "n": 1
+      },
+      {
+        "tool": "create_intention",
+        "code": "not_owner_words",
+        "n": 1
+      }
+    ]
+  },
+  "reliability": {
+    "recordsDelivered": 17,
+    "queue": {
+      "pending": 4,
+      "processed": 13
+    },
+    "runs": 4,
+    "runOutcomes": [
+      "completed",
+      "completed",
+      "budget_exhausted/run_budget_reserve",
+      "budget_exhausted/budget_exhausted"
+    ],
+    "continuations": 3,
+    "processingBlocked": [
+      "total_budget_exhausted"
+    ],
+    "releasedRows": 6,
+    "releaseReasons": {
+      "run_budget_reserve(not started)": 2,
+      "budget_exhausted(mid-record)": 1,
+      "budget_exhausted(not started)": 3
+    },
+    "budgetReserveReleases": 2,
+    "recordsWithRepeatedBudgetRelease": 0,
+    "failedRecords": [],
+    "recordsProcessedMoreThanOnce": 0,
+    "incorrectAcknowledgements": 0,
+    "overlappingRuns": 0,
+    "originalRecordsUnchanged": true,
+    "runSecondsSum": 92,
+    "wallSeconds": 94,
+    "contextRetrieved": 14,
+    "avgCandidates": 0.64,
+    "avgCandidateChars": 397,
+    "proposals": 0
+  },
+  "contextCases": [
+    {
+      "intention": "stats-problem-set",
+      "record": "notes:aiko/2027-02-03-wed.md",
+      "expectedRelation": "completes",
+      "linkedRelations": [
+        "completes"
+      ],
+      "relationCorrect": true,
+      "category": "1_retrieved_and_used",
+      "alsoFoundBySearch": true,
+      "candidates": 2,
+      "irrelevantCandidates": 1,
+      "finalStatus": "completed",
+      "expectedFinal": "conflicted",
+      "recordProcessed": true
+    },
+    {
+      "intention": "stats-problem-set",
+      "record": "notes:aiko/2027-02-14-stats.md",
+      "expectedRelation": "contradicts",
+      "linkedRelations": [],
+      "relationCorrect": false,
+      "category": "not_processed_budget_exhausted",
+      "alsoFoundBySearch": false,
+      "candidates": 0,
+      "irrelevantCandidates": 0,
+      "finalStatus": "completed",
+      "expectedFinal": "conflicted",
+      "recordProcessed": false
+    },
+    {
+      "intention": "projector-cable",
+      "record": "chat:group-study/2027-02-04",
+      "expectedRelation": "completes",
+      "linkedRelations": [
+        "completes"
+      ],
+      "relationCorrect": true,
+      "category": "1_retrieved_and_used",
+      "alsoFoundBySearch": true,
+      "candidates": 1,
+      "irrelevantCandidates": 0,
+      "finalStatus": "completed",
+      "expectedFinal": "completed",
+      "recordProcessed": true
+    },
+    {
+      "intention": "ask-extension",
+      "record": "mail:20270202211500.3104@mail.example.com",
+      "expectedRelation": "completes",
+      "linkedRelations": [
+        "completes"
+      ],
+      "relationCorrect": true,
+      "category": "1_retrieved_and_used",
+      "alsoFoundBySearch": true,
+      "candidates": 1,
+      "irrelevantCandidates": 0,
+      "finalStatus": "completed",
+      "expectedFinal": "completed",
+      "recordProcessed": true
+    },
+    {
+      "intention": "train-home",
+      "record": "mail:finaid.20270210.4421@uni.example.org",
+      "expectedRelation": "condition_met",
+      "linkedRelations": [
+        "condition_met"
+      ],
+      "relationCorrect": true,
+      "category": "1_retrieved_and_used",
+      "alsoFoundBySearch": true,
+      "candidates": 1,
+      "irrelevantCandidates": 0,
+      "finalStatus": "ready",
+      "expectedFinal": "ready",
+      "recordProcessed": true
+    },
+    {
+      "intention": "summer-research",
+      "record": "journal:2027-02-13",
+      "expectedRelation": "withdraws",
+      "linkedRelations": [],
+      "relationCorrect": false,
+      "category": "not_processed_budget_exhausted",
+      "alsoFoundBySearch": false,
+      "candidates": 0,
+      "irrelevantCandidates": 0,
+      "finalStatus": "active",
+      "expectedFinal": "withdrawn",
+      "recordProcessed": false
+    }
+  ]
+}
