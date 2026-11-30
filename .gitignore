@@ -203,3 +203,6 @@ tool-events*.jsonl
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Graphify developer tooling output (regenerate with scripts/graphify-architecture.sh)
+graphify-out/

@@ -4,6 +4,15 @@
 
 Loose Ends is an autonomous agent that reconnects forgotten commitments, changed plans and conditional intentions in a person's records (emails, notes, calendar entries, chats) with new evidence, without turning every thought into a task. Unlike a task manager, it does not assume that every intention should be completed. It interprets recorded commitments and evidence, not private mental states.
 
+**At a glance:**
+- **Hackathon:** Agentware 2026, Life Admin track.
+- **Model:** OpenAI `gpt-5.4-mini` (Chat Completions with function tools, `reasoning_effort=none`), or a labeled scripted mock with no AI reasoning.
+- **How it starts:** new records (a synthetic batch, an inbox file, or `POST /api/records`) wake the agent automatically. One trigger drains the whole queue in bounded runs of 5 records, with no further human input.
+- **Tools:** 13 allowlisted tools; local database actions only, with no network, email, payment or shell tool.
+- **State:** SQLite, with an append-only audit trail.
+- **Trust:** unknown-reliability closures go to the user as proposals.
+- **Developer tooling only:** Graphify (see below).
+
 **Status:** implemented and tested:
 - the lifecycle, data model and the rules that govern state changes;
 - record ingestion (synthetic batches, inbox watcher, API);
@@ -273,7 +282,7 @@ Events carry IDs, names, statuses, counts, durations and usage only: never recor
 - **Real-model evaluation**: repeated runs to measure variance, and a fresh unseen set (the generalization set informed some Phase 4.6 fixes)
 - **Approval workflow** before any external or irreversible action can be unblocked
 - **Scheduled triggers**
-- **Treg and Graphify**: external API access and codebase understanding (not started)
+- **Treg**: external API access (deferred). **Graphify** is used as offline developer tooling for codebase understanding (`scripts/graphify-architecture.sh`); not a runtime component
 
 ## Code map
 

@@ -5,7 +5,7 @@ An autonomous agent that reconnects forgotten commitments, changed plans, and co
 
 Loose Ends interprets what records explicitly state: commitments, plans, conditions and evidence that they changed. It does not claim to understand private thoughts, emotions or a person's true priorities. Wishes, tentative ideas and hesitation are not turned into obligations. Interpretation is done by a language model and remains probabilistic: the system can make semantic mistakes even when every structural safeguard passes.
 
-Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 5.6.** Records are ingested automatically, and an evidence-based tool-calling agent (OpenAI, or a labeled mock for tests) reconciles them with the person's intentions. Real-model trials on the synthetic benchmark (initial–b02):
+Built for the Agentware 2026 Hackathon (track: Life Admin). **Status: Phase 7.4.** The UI is a personal inbox of what actually changed, what you are waiting for, and the next action. Records are ingested automatically, and an evidence-based tool-calling agent (OpenAI, or a labeled mock for tests) reconciles them with the person's intentions. Unknown-reliability notes cannot close a plan until you confirm. Real-model trials on the synthetic benchmark (initial–b02):
 - **Phase 4.5:** recall 4/12, precision 4/4.
 - **Phase 4.6 final run:** recall 12/12 and every status and transition correct, but precision 12/15 (a wish, a chore and a deferral became intentions) and the expected follow-up task was not created.
 - **Phase 4.7 (frozen code):**
@@ -27,16 +27,47 @@ Run summaries are in `evaluation/runs/`; all datasets are synthetic and authored
 
 These are single runs on small synthetic sets.
 
+## Judging setup (real model, about 10 minutes)
+
+**Requirements:**
+- Node `^22.22 || ^24 || >=26` (`.nvmrc`: 24).
+- **One OpenAI API key** on any paid tier with access to `gpt-5.4-mini`.
+- No other accounts. All data is synthetic, and no personal accounts or private data are needed.
+
+**Modes:**
+- `npm run dev` alone starts the **UI only**: the agent is off (`AGENT_ENABLED` defaults to `false`).
+- `AGENT_PROVIDER=mock` is a scripted stand-in with **no AI reasoning**.
+- Only the steps below run the real agent.
+
+```bash
+npm ci
+cp .env.example .env
+# edit .env:  AGENT_ENABLED=true   AGENT_PROVIDER=openai   OPENAI_API_KEY=<your key>
+#             DATABASE_PATH=server/data/judge-trial.db      AGENT_TOTAL_BUDGET_USD=1.00
+npm run dev        # log must show: [agent] enabled: provider=openai model=gpt-5.4-mini
+# in a second terminal: deliver the first synthetic batch (13 records); the agent wakes and runs unattended
+curl -s -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:3001/api/demo/next-batch
+curl -s http://127.0.0.1:3001/api/agent/runs              # status, outcome, tokens, estimated cost
+curl -s http://127.0.0.1:3001/api/agent/runs/<run_id>     # every tool call, decision and verification
+ls traces/private/                                        # run_<run_id>.jsonl: the raw event trace
+```
+
+**What to expect:**
+- **UI:** the same run appears in the UI at http://127.0.0.1:5173 under Activity.
+- **Database:** the server creates and migrates the SQLite file on startup.
+- **Cost:** in the Trap Pack runs (`tests/trap-pack/RESULTS.md`) the real agent cost **$0.015–0.033 per record** (estimated from token counts). The first synthetic batch has 13 records (processed 5 per run), so expect roughly $0.20–0.45. That range is an estimate and was not measured for this batch. `AGENT_TOTAL_BUDGET_USD=1.00` caps the estimated total.
+- **Spending limits:** they are **code-enforced estimates** computed from token counts and the configured prices; they are not provider billing caps (see [SAFETY.md](SAFETY.md)).
+
 ## Quickstart
 
 ```bash
 nvm use            # Node 24 LTS (see .nvmrc); Node 22.22+ and 26 also verified
 npm ci             # ~10 s; no compiler needed (see "Install notes")
 npm run verify     # type checks + tests + client build
-npm run dev        # API on http://127.0.0.1:3001, UI on http://127.0.0.1:5173
+npm run dev        # UI-only: API on :3001, UI on :5173, agent OFF (see Judging setup to enable it)
 ```
 
-Open http://127.0.0.1:5173. The page shows the backend health status. No `.env` is needed; copy `.env.example` to `.env` only to override defaults.
+Open http://127.0.0.1:5173. Home shows what the agent actually changed, what you are waiting for, and the next action. Add a note from Home. Agent controls live under Activity. No `.env` is needed; copy `.env.example` to `.env` only to override defaults.
 
 ### Verified setups
 
@@ -185,7 +216,7 @@ Notes from the first real run (Phase 4.5):
 - `gpt-5.4-mini` on Chat Completions **rejects function tools combined with `reasoning_effort` other than `none`** (HTTP 400). The default is therefore `AGENT_REASONING_EFFORT=none`; an older `.env` that sets `low` must be changed.
 - `AGENT_TOTAL_BUDGET_USD` caps the estimated cost of *all* runs recorded in the database. Each run gets at most what remains, and no run starts if one worst-case request would not fit.
 
-The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-calling model. Its list price was $0.75 input and $4.50 output per 1M tokens when this was written. Each run is capped at $0.50 (`AGENT_MAX_COST_USD`), 40 model requests, 80 tool calls, 250k tokens and 4 minutes. Prices and limits are configurable in `.env`; check OpenAI's current pricing.
+The default model is `gpt-5.4-mini`, chosen as a capable, economical tool-calling model. Its list price was $0.75 input and $4.50 output per 1M tokens when this was written. By default each run is limited to an estimated $0.50 (`AGENT_MAX_COST_USD`), 80 model requests, 150 tool calls, 250k tokens and 4 minutes. These are code-enforced estimates based on token counts, not provider billing caps; a request already sent may still be billed if it is aborted. Prices and limits are configurable in `.env`; check OpenAI's current pricing.
 
 ### Mock mode
 
@@ -249,12 +280,11 @@ This is not a claim of full Trap Pack compliance.
 - Evaluation targets for 13 scenarios plus an end-to-end demo (`evaluation/noa-lindqvist/`). These are targets only, kept separate from agent input, and are not agent results
 
 **Planned (not implemented):**
-- a monitoring UI for the Phase 5 APIs
 - an approval workflow for external actions
-- the final UI
+- visual refinement of the Phase 7 product UI
 - Trap Pack scenarios (the project's own adversarial cases are in `evaluation/`; the official Agentware Trap Pack has not been run)
 - an evaluation harness that runs the agent over the batches and scores it against `expected-outcomes.json`
 - a fuller real-provider evaluation: repeated runs for variance, and a fresh unseen set
-- Treg and Graphify integrations
+- Treg integration (deferred). Graphify is used as offline developer tooling only (`scripts/graphify-architecture.sh`, see `PHASE_6_REPORT.md`); it is not part of the runtime
 
 See [AGENT.md](AGENT.md) for the lifecycle, data model and agent interface, and [SAFETY.md](SAFETY.md) for the safety posture.

@@ -725,7 +725,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   tool({
     name: 'propose_change',
     description:
-      "Propose (not apply) completed, withdrawn or superseded when the ONLY evidence is a record of unknown reliability (e.g. one dropped into the inbox), which cannot close an intention on its own. The user decides later; nothing changes now. Not for high- or medium-reliability records (use update_intention) and not for low-reliability ones (they can only be mentions or contradicts).",
+      "Propose (not apply) completed, withdrawn or superseded when the focus record has unknown reliability (API note, inbox drop) and the owner's words state that an existing intention is done, dropped, or replaced. Do not use mentions-only for those closures. The user decides later; nothing changes now. High- or medium-reliability records use update_intention instead. Low-reliability records cannot be proposed (mentions or contradicts only).",
     input: z
       .object({
         intentionId: id,

@@ -20,7 +20,7 @@ record sources ─► ingestion pipeline ─► SQLite (records + queue) ─► 
                                        agent_audit_events (append-only) ──► GET /api/agent/stream (SSE)
 ```
 - **Express API** (`server/src/app.ts`) binds to loopback only, with a Host allowlist and protection for mutating requests.
-- **React/Vite client** (`client/`): only a placeholder status page so far.
+- **React/Vite client** (`client/`): product UI on the Phase 5 APIs (intentions, records, decisions, agent control, SSE, inbox).
 - **The model decides; the code guarantees.** The model chooses tools and proposes changes. The backend validates evidence, trust, ownership, chronology and the lifecycle, and executes atomically.
 
 ## Technology
@@ -42,6 +42,7 @@ record sources ─► ingestion pipeline ─► SQLite (records + queue) ─► 
 | 4.7 | Atomic ready + follow-up task, decided by the model and guaranteed by the code |
 | 4.8 | Coverage review (`submit_coverage`); stricter `create_intention` contract; budget carry-over across databases; three new datasets |
 | 5.5 | Real-model validation of Phase 5 (one run per dataset; no code changes) |
+| 6 | Graphify as offline developer tooling (code graph of the repo, architecture findings); Treg deferred |
 | 5.6 | Semantic-safety rules in `update_intention` (`statedAs` for conditions, completed is final, replacement must be evidenced), prompt clarifications, product positioning. Not yet validated with a real model |
 | 5 | Budget-aware bounded continuation; deterministic context retrieval; persistent pause / cancel / emergency stop with API; SSE monitoring and an append-only audit trail; user-decided proposals (`propose_change`) |
 
@@ -174,7 +175,7 @@ What these runs show:
 
 **Pending phases:**
 - **Phase 5.6 — done:** focused semantic safety and product scope (see `PHASE_5_6_REPORT.md`). Its effect on accuracy is unmeasured; a short real-model run (benchmark + `aiko-tanaka`) would measure it if budget is approved.
-- **Phase 6 — sponsor integration** (Treg, Graphify), subject to actual feasibility.
-- **Phase 7 — complete product UI and backend integration**, on the Phase 5 APIs (`PHASE_5_REPORT.md` §15).
+- **Phase 6 — done (uncommitted): Graphify as offline developer tooling** (`scripts/graphify-architecture.sh`, `PHASE_6_REPORT.md`): a code knowledge graph of the server, client and migrations used for the Phase 7 architecture questions. It is not a runtime integration and doesn't by itself qualify for the main Graphify challenge. **Treg is deferred.**
+- **Phase 7 — product UI on the Phase 5 APIs** (`PHASE_5_REPORT.md` §15): implemented in `client/`.
 - **Phase 8 — final evaluation:** the reserved datasets (`devika-rao`, `gabriel-mendes`), the official Trap Pack, and final safety validation. Budget enough for every dataset to finish (about $0.45–0.90 each).
 - **Phase 9 — submission:** documentation, demo recording, repository publication.

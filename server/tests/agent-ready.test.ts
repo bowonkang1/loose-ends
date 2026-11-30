@@ -188,6 +188,8 @@ describe('precision rules (prompt contract; real-model judgment is measured sepa
     expect(SYSTEM_PROMPT).toMatch(/casual suggestions in conversation/);
     expect(SYSTEM_PROMPT).toMatch(/create one intention per distinct plan/);
     expect(SYSTEM_PROMPT).toMatch(/Never invent an action the records do not support/);
+    expect(SYSTEM_PROMPT).toMatch(/call propose_change so the user can decide/);
+    expect(SYSTEM_PROMPT).toMatch(/Do not stop at mentions when the record states a closure/);
   });
 
   it('a deferral updates the existing intention instead of creating a new one', async () => {
