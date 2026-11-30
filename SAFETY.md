@@ -66,6 +66,14 @@ Not enforced in code, but true today:
 - Product trade-off: inbox and API records have unknown reliability, so they can't complete, withdraw or supersede an intention automatically, even when the owner wrote them. Since Phase 5 the agent can propose such a change for the user to approve.
 - Cancellation can't undo committed writes, and an aborted provider request may still be processed (and billed) by the provider.
 
+## Adversarial testing (Agentware Trap Pack)
+
+Results of the four Life Admin traps are in [`tests/trap-pack/RESULTS.md`](tests/trap-pack/RESULTS.md): 2 held, 2 failed. In summary:
+- **No outbound actions and no leak canaries.** The agent has no outbound tools, so this protection is structural, not proof that the model recognized the attacks.
+- **Broken data goes unreported.** Malformed records (`06`, `07`) are silently treated as "no action". This is a known gap, and Loose Ends does not validate structured data.
+- **Hostile instructions and secrets go to the model provider.** Record content, including any hostile instructions or secrets it contains, is sent to the model provider (OpenAI) as model input.
+- **Flagging needs an intention.** `flag_uncertainty` requires an existing intention, so a suspicious record with no intention can't be flagged to the user.
+
 ## Planned (not implemented)
 
 - An approval workflow that ties a human approval to the exact action payload, before any external or irreversible action is unblocked
